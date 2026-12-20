@@ -444,9 +444,17 @@
     pointer-events:none;
   }
 
-  /* Divider / thin: a 1px #DAD7D3 rule 16 in from both sides. Zero net height,
-     so it never adds a pixel to the list. */
-  .item-sep{ height:1px; margin:0 16px -1px; background:var(--ds-divider); }
+  /* Divider / thin: a 0.5px Border/Terra - Secondary (#DAD7D3) rule, 16 in
+     from both sides (medium is the 1px one). Drawn as 1px scaled to half, so
+     a 1x screen still shows it instead of rounding it away, and zero net
+     height, so it never adds a pixel to the list. The line is a pseudo-element
+     because the separator itself takes the entrance's transform. */
+  .item-sep{ position:relative; height:1px; margin:0 16px -1px; }
+  .item-sep::before{
+    content:''; position:absolute; inset:0;
+    background:var(--ds-divider);
+    transform:scaleY(.5); transform-origin:50% 0;
+  }
 
   /* ================= replacement block =================
      Collapsed it is an ordinary line item followed by the جایگزینی control.
