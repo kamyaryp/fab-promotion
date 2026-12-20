@@ -588,6 +588,73 @@
     white-space:nowrap;
   }
   .alt-save svg{ flex:none; display:block; }
+
+  /* ---- the savings line's effect ----
+     Taken from the Jet home's quantity sheet (dk-prototyping/jet-home,
+     .bs-profit): the line arrives black, then a pass runs through it letter by
+     letter from the right — each letter swells to 1.28, flashes a bright green
+     with a soft glow and settles in the saving's green — and as the pass
+     leaves the last letter a small burst of sparkles and dots goes off there.
+     Each letter is a copy of the whole line clipped to that letter's box, so the
+     joined Persian script stays joined. */
+  .fx-profit{
+    --step:34ms; --start:.7s; --pc:var(--save-green);
+    position:relative; display:block; height:20px; line-height:20px; white-space:nowrap;
+  }
+  .fx-profit.live .fx-profit__base{ color:transparent; }
+  .fx-profit__sl{
+    user-select:none; -webkit-user-select:none;
+    position:absolute; left:0; right:0; top:-10px; height:40px; padding-top:10px;
+    line-height:20px; color:#000; pointer-events:none;
+    clip-path:inset(0 var(--r) 0 var(--l));
+    transform-origin:var(--cx) 24px;
+    animation:fx-pass .38s cubic-bezier(.2,.8,.3,1) calc(var(--start) + var(--i) * var(--step)) both;
+  }
+  @keyframes fx-pass{
+    0%  { transform:scale(1);    color:#000;    text-shadow:0 0 0 #3ee88d00; }
+    28% { transform:scale(1.28); color:#29d377; text-shadow:0 0 7px #3ee88d99; }
+    to  { transform:none;        color:var(--pc); text-shadow:none; }
+  }
+  .fx-burst{ position:absolute; left:0; top:10px; width:0; height:0; pointer-events:none; }
+  .fx-burst i{
+    --t: calc(var(--start) + var(--n) * var(--step) + var(--d, 0ms) * .25);
+    position:absolute; left:0; top:0; width:var(--z); height:var(--z);
+    margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2);
+    opacity:0; color:var(--c);
+    animation:
+      fx-move .7s cubic-bezier(.16,.84,.3,1) var(--t) both,
+      fx-size .7s ease-in-out var(--t) both,
+      fx-fade .7s linear var(--t) both,
+      fx-spin .7s cubic-bezier(.2,.6,.3,1) var(--t) both;
+  }
+  .fx-burst i svg{ display:block; width:100%; height:100%; }
+  .fx-burst i.dot{ border-radius:50%; background:var(--c); }
+  @keyframes fx-move{ 0%{ translate:0 0; } to{ translate:calc(var(--x) + var(--dx, 0px) * .5) calc(var(--y) + var(--dy, -6px) * .5); } }
+  @keyframes fx-size{ 0%{ scale:.3; } 35%{ scale:1.05; } to{ scale:.45; } }
+  @keyframes fx-fade{ 0%{ opacity:0; } 15%{ opacity:1; } to{ opacity:0; } }
+  @keyframes fx-spin{ 0%{ rotate:0deg; } to{ rotate:var(--r); } }
+  @media (prefers-reduced-motion: reduce){
+    .fx-profit__sl{ animation:none; color:var(--pc); }
+    .fx-burst{ display:none; }
+  }
+
+  /* The pack's shot: two of the single can, one tucked behind the other, and
+     a «×۲» chip in the corner — the whole pack in one picture. */
+  /* the cans stack, the back one a step up and to the right; multiply drops
+     the photos' white ground so the back can shows through it */
+  .thumb--pack > i{
+    position:absolute; width:50px; height:50px;
+    background-color:transparent; mix-blend-mode:multiply;
+  }
+  .thumb--pack > i:nth-of-type(1){ top:2px;  left:14px; transform:scale(.92); filter:brightness(.96); }
+  .thumb--pack > i:nth-of-type(2){ top:15px; left:5px; }
+  .pack-x{
+    position:absolute; right:4px; bottom:4px; z-index:2;
+    height:20px; padding:0 6px; display:flex; align-items:center;
+    border-radius:999px; background:#fff;
+    box-shadow:0 1px 4px rgba(0,0,0,.12);
+    font-size:13px; line-height:20px; font-weight:700; color:#000;
+  }
   .item--alt .price-was{ height:20px; color:var(--ds-text-3); }
   .item--alt .price-was::after{ top:10px; }
   .alt-qty{
@@ -1768,9 +1835,11 @@
   /* The alternative is the same product from another brand — canned tuna either
      way — which is what makes the swap legible at a glance. */
   const HOST_ITEM = { name:'کنسرو تن ماهی در روغن شیلتون', price:300000, qty:1, thumb:SHILTON };
+  /* The offer: the same tuna as a pack of two, so one can now becomes two at
+     ۲۵۰,۰۰۰ each — ۵۰۰,۰۰۰ for the pack against ۶۰۰,۰۰۰ for two singles. */
   const ALT_ITEM  = {
-    name:'کنسرو ماهی تون در روغن طبیعت', price:260000, was:320000,
-    off:'۲۰٪', save:100000, qty:1, thumb:TABIAT,
+    name:'پک ۲ تایی کنسرو تن ماهی در روغن شیلتون', price:500000, was:600000,
+    off:'۱۷٪', save:100000, unit:250000, pack:2, qty:1, thumb:SHILTON,
   };
 
   /* data-qty is the quantity, not the text in the cell. Mid-roll the cell holds
@@ -1787,6 +1856,13 @@
   function thumb(i, cls, extra){
     return `<div class="thumb${cls ? ' ' + cls : ''}">`
          + `<i style="background-image:url(${PHOTOS[i]})"></i>${extra || ''}</div>`;
+  }
+  /* a pack shows its units together in one shot, with its count */
+  function thumbOf(it, cls, extra){
+    if (!it.pack) return thumb(it.thumb, cls, extra);
+    const shot = `<i style="background-image:url(${PHOTOS[it.thumb]})"></i>`;
+    return `<div class="thumb thumb--pack${cls ? ' ' + cls : ''}">${shot}${shot}`
+         + `<span class="pack-x" dir="ltr">×${fa(it.pack)}</span>${extra || ''}</div>`;
   }
   /* CartItemRow: `oos` is its outOfStock state — no badge, no struck price,
      «تمام شد!» where the counter goes */
@@ -1805,7 +1881,7 @@
           ${oos ? '<span class="oos-chip"><span dir="rtl">تمام شد!</span></span>' : stepper(it.qty)}
         </div>
       </div>
-      ${thumb(it.thumb)}`;
+      ${thumbOf(it)}`;
   }
   function fillList(el, items, sep){
     el.innerHTML = items.map((it, i) =>
@@ -1824,15 +1900,15 @@
           <div class="alt-rows">
             <div class="alt-row">
               <span class="alt-price"><span class="price-main">${money(a.price)}</span></span>
-              <p class="alt-save"><span dir="rtl">${fa(a.save)} تومان سود کن!</span>${SAVE12_SVG}</p>
+              <p class="alt-save"><span class="fx-profit" dir="rtl" data-text="${fa(a.save)} تومان سود کن!">${fa(a.save)} تومان سود کن!</span>${SAVE12_SVG}</p>
             </div>
             <div class="alt-row">
               <span class="price-was" dir="rtl">${fa(a.was)}</span>
-              <p class="alt-qty" dir="rtl">×${fa(a.qty)}</p>
+              <p class="alt-qty" dir="rtl">${a.unit ? `هر عدد ${fa(a.unit)}` : `×${fa(a.qty)}`}</p>
             </div>
           </div>
         </div>
-        ${thumb(a.thumb, null, '<span class="alt-ring" aria-hidden="true"></span>')}
+        ${thumbOf(a, null, '<span class="alt-ring" aria-hidden="true"></span>')}
         <button class="alt-close" type="button" id="altClose" aria-label="حذف پیشنهاد">${ALT_X_SVG}</button>
       </div>`;
   }
@@ -1900,6 +1976,44 @@
     swapAlt.classList.remove('settled');
     swapBlock.classList.toggle('open', on);
     swapSeps.forEach(el => el.classList.toggle('gone', on));
+    /* the savings line plays once the row has opened (.58s) and its items
+       have faded in */
+    if (on) playProfit(swapAlt.querySelector('.fx-profit'), 720);
+  }
+
+  /* jet-home's sparkle burst, as is: [kind, size, x, y, spin, colour, dx, dy, delay] */
+  const FX_BURST = [["s",14,-30,15,40,"#5fdc95",-4,4,0],["s",8,-14,-17,-30,"#13a457",-2,-5,30],["d",7,-4,-21,0,"#c3f23c",1,-6,20],["d",5,-40,-6,0,"#9be7bf",-5,-3,60],["s",10,-46,10,25,"#b8f0cf",-6,5,40],["d",4,-22,24,0,"#13a457",-2,5,10],["s",6,-50,-17,-20,"#13a457",-5,-4,80],["d",6,-2,22,0,"#c3f23c",0,6,50],["d",3,-33,-24,0,"#5fdc95",-3,-6,90],["s",11,-8,-28,15,"#d4f7a8",1,-7,70]];
+  const FX_SPARK = 'M10 0C10.9 5.4 14.6 9.1 20 10 14.6 10.9 10.9 14.6 10 20 9.1 14.6 5.4 10.9 0 10 5.4 9.1 9.1 5.4 10 0Z';
+  /* Rebuilt on every play, so it restarts each time the offer opens. Each
+     letter's box is read off the laid-out line (the row is still collapsed,
+     but its content is laid out), right-most first. */
+  function playProfit(host, startMs){
+    if (!host) return;
+    const text = host.dataset.text;
+    host.classList.remove('live');
+    host.innerHTML = `<span class="fx-profit__base">${text}</span>`;
+    if (reduced) return;
+    const base = host.firstChild, tn = base.firstChild;
+    const box = base.getBoundingClientRect(), range = document.createRange(), list = [];
+    for (let k = 0; k < text.length; k++){
+      if (text[k] === ' ') continue;
+      range.setStart(tn, k); range.setEnd(tn, k + 1);
+      const b = range.getBoundingClientRect();
+      if (b.width > 0) list.push([b.left - box.left, b.right - box.left]);
+    }
+    if (!list.length) return;
+    list.sort((a, b) => b[0] - a[0]);
+    const w = box.width;
+    host.style.setProperty('--start', startMs + 'ms');
+    host.style.setProperty('--n', list.length - 1);
+    host.insertAdjacentHTML('beforeend',
+      '<span aria-hidden="true">' + list.map(([l, r], i) =>
+        `<span class="fx-profit__sl" style="--i:${i};--l:${l}px;--r:${w - r}px;--cx:${(l + r) / 2}px">${text}</span>`).join('') +
+      '</span><span class="fx-burst" aria-hidden="true">' + FX_BURST.map(([k, z, x, y, rot, c, dx, dy, d]) =>
+        `<i${k === 'd' ? ' class="dot"' : ''} style="--z:${z}px;--x:${x}px;--y:${y}px;--r:${rot}deg;--c:${c};--dx:${dx}px;--dy:${dy}px;--d:${d}ms">`
+        + (k === 's' ? `<svg viewBox="0 0 20 20"><path d="${FX_SPARK}" fill="currentColor"/></svg>` : '') + '</i>').join('') +
+      '</span>');
+    host.classList.add('live');
   }
   function offerAlternative(on){
     clearTimeout(offerTimer);
@@ -1948,12 +2062,12 @@
     hostBefore = hostRow;
     hostRow = {
       name: ALT_ITEM.name, price: ALT_ITEM.price, was: ALT_ITEM.was,
-      qty: hostRow.qty, thumb: ALT_ITEM.thumb,
+      qty: hostRow.qty, thumb: ALT_ITEM.thumb, pack: ALT_ITEM.pack,
     };
     paintHost();
     showAlternative(false);
     pushBasket();
-    showToast('کالا با پیشنهاد جایگزین شد', undoReplace);
+    showToast('پک ۲ تایی جایگزین شد', undoReplace);
   }
   function undoReplace(){
     if (!hostBefore) return;
