@@ -282,18 +282,21 @@
   }
   .shop-visit:hover{ background:#EFEFEF; }
   .shop-visit:active{ transform:scale(.96); }
+  .shop-text{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:stretch; }
+  .shop-branch{
+    margin:0; font-size:13px; line-height:20px; font-weight:400; color:var(--ds-text-2);
+    text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
   .shop-name{
-    flex:1 1 0; min-width:0; margin:0;
+    min-width:0; margin:0;
     font-size:15px; line-height:24px; font-weight:700; color:#000;
     text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
+  /* .VendorLogo: a 48px image tile, r12, no edge */
   .shop-icon{
-    flex:none; width:48px; height:48px; border-radius:12px;
-    display:flex; align-items:center; justify-content:center;
-    background: var(--ds-surface);
-    box-shadow: inset 0 0 0 .5px #EFEEEB;
+    flex:none; display:block; width:48px; height:48px; border-radius:12px;
+    object-fit:cover;
   }
-  .shop-icon svg{ display:block; width:22px; height:auto; }
 
   /* ================= items card ================= */
   /* the surface itself lives on ::before so it can arrive on its own — see the
@@ -673,9 +676,10 @@
 
 
   /* ================= order notes ================= */
-  /* TextField / single line: title Bold 13/20 (8 in), a 52px #F5F5F5 field
-     r16 with 14 inside, value Regular 15/24, placeholder #737373; selected
-     draws a 2px black inside stroke and the red caret. */
+  /* TextField / multiline (43:4209): title Bold 13/20 (8 in), a 104px
+     #F5F5F5 field r20 with 12 / 14 inside and the text top-aligned, value
+     Regular 15/24, placeholder #737373; selected draws a 2px black inside
+     stroke and the red caret. */
   .notes-card{
     background: var(--gray-0);
     border-radius:16px;
@@ -700,14 +704,16 @@
      you save. Left-to-right box with the controls at the start and the text
      filling the rest, matching how the address row is built. */
   .notes-row{
-    width:100%; min-height:52px; padding:14px;
-    display:flex; align-items:center;
-    border-radius:16px; background: var(--ds-surface);
+    width:100%; min-height:104px; padding:12px 14px;
+    display:flex; align-items:flex-start;
+    border-radius:20px; background: var(--ds-surface);
     transition: box-shadow .16s ease;
   }
   .notes-row:focus-within{ box-shadow: inset 0 0 0 2px #000; }
   .notes-field{
     flex:1 1 0; min-width:0; padding:0; margin:0;
+    align-self:stretch; height:80px; resize:none; overflow-y:auto;
+    scrollbar-width:none;
     border:none; background:none; outline:none;
     font-family:inherit; font-size:15px; line-height:24px; font-weight:400;
     color:#000; text-align:right; caret-color: var(--accent);
@@ -716,8 +722,9 @@
   .notes-text{
     flex:1 1 0; min-width:0; margin:0;
     font-size:15px; line-height:24px; font-weight:400; color:#000;
-    text-align:right; overflow-wrap:anywhere;
+    text-align:right; overflow-wrap:anywhere; white-space:pre-line;
   }
+  .notes-field::-webkit-scrollbar{ display:none; }
   /* Button / naked · small: Medium 13/20 */
   .notes-act{
     display:none;
@@ -1437,15 +1444,15 @@
 
         <section class="shop-card seq" style="--seq-d:350ms;--seq-t:485ms">
           <button class="shop-visit" type="button" dir="rtl">مشاهده فروشگاه</button>
-          <p class="shop-name" dir="rtl">یاران‌دریان ‌ونک</p>
-          <span class="shop-icon" aria-hidden="true">
-            <!-- the supplied storefront mark. Its own box is 15 wide with empty space
-                 on the right; the viewBox is tightened to the 14.297 the design
-                 reserves, so it lands unscaled at 1:1. -->
-            <svg width="14.297" height="14" viewBox="0 0 14.297 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M13.9042 5.27399C13.9042 5.27399 13.9042 5.27399 13.9018 5.27642C13.1681 5.85216 11.9049 5.85216 11.1712 5.27642C10.921 5.07236 10.5663 5.07236 10.3161 5.27642C9.57276 5.85216 8.31925 5.85216 7.57588 5.27642C7.32567 5.07236 6.97342 5.07236 6.72077 5.27642C5.97741 5.85216 4.7239 5.85216 3.99025 5.27642C3.73032 5.07236 3.37807 5.07236 3.12543 5.27642C2.39178 5.85216 1.12855 5.85216 0.394903 5.27642C0.394903 5.27642 0.394903 5.27642 0.390045 5.27399C0.115535 5.04564 -0.0545155 4.71525 0.015934 4.36543C0.0523733 4.18567 0.108247 3.99861 0.188414 3.81156L0.533373 3.02204C0.74715 2.51189 0.858898 1.95315 0.858898 1.39684C0.858898 0.621898 1.49051 0 2.25331 0H12.0433C12.8037 0 13.4378 0.621898 13.4378 1.39441C13.4378 1.95072 13.5495 2.50946 13.7633 3.01961L14.1082 3.80913C14.1884 3.99861 14.2467 4.18324 14.2807 4.363C14.3512 4.71282 14.1811 5.04564 13.9066 5.27156L13.9042 5.27399ZM13.7779 7.14211C13.773 7.21256 13.7706 7.28544 13.7706 7.35832V12.4477C13.7706 13.3004 13.0734 14 12.2207 14H2.05897C1.20386 14 0.516368 13.3028 0.516368 12.4477L0.526085 7.35832C0.526085 7.28058 0.526085 7.20285 0.516368 7.12268C0.506651 7.01093 0.613539 6.92348 0.722857 6.95263C1.55853 7.1907 2.49624 7.13725 3.27604 6.78987C3.45338 6.71213 3.65501 6.7097 3.83235 6.78987C4.77005 7.20285 5.93126 7.2077 6.86896 6.79229C7.04873 6.71213 7.25279 6.71213 7.43013 6.79229C8.3654 7.20285 9.52175 7.2077 10.4595 6.79472C10.6416 6.71456 10.8506 6.71456 11.0328 6.79472C11.4943 7.00121 12.0093 7.11539 12.5365 7.11539C12.8887 7.11539 13.241 7.06681 13.5738 6.96963C13.6831 6.93805 13.7876 7.02794 13.7803 7.13968L13.7779 7.14211ZM5.7442 8.92035C5.7442 8.52195 5.4211 8.20128 5.02513 8.20128H3.68659C3.28819 8.20128 2.96752 8.52438 2.96752 8.92035V10.2589C2.96752 10.6549 3.29062 10.978 3.68659 10.978H5.02513C5.42353 10.978 5.7442 10.6549 5.7442 10.2589V8.92035ZM11.317 8.91549C11.317 8.51952 10.9963 8.20128 10.6028 8.20128H9.25452C8.85855 8.20128 8.54031 8.52195 8.54031 8.91549V11.8404C8.54031 12.2363 8.86098 12.5546 9.25452 12.5546H10.6028C10.9963 12.5546 11.317 12.2339 11.317 11.8404V8.91549Z" fill="var(--gray-400)"/>
-            </svg>
-          </span>
+          <!-- VendorRow's name «سوپرمارکت دیجی‌کالا | جردن» is wider than the
+               title's room next to the button, so the branch takes the
+               description line instead of being cut off -->
+          <div class="shop-text">
+            <p class="shop-name" dir="rtl">سوپرمارکت دیجی‌کالا</p>
+            <p class="shop-branch" dir="rtl">جردن</p>
+          </div>
+          <!-- .VendorLogo / category=digikala (Components 1499:5209), exported at 3x -->
+          <img class="shop-icon" alt="" width="48" height="48" src="data:image/png;base64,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">
         </section>
 
 
@@ -1496,8 +1503,8 @@
           </div>
 
           <div class="notes-row" id="notesEdit">
-            <input class="notes-field" id="notesInput" dir="rtl" type="text"
-                   placeholder="مثلا رسیدین تماس بگیرین یا..." aria-label="توضیحات سفارش">
+            <textarea class="notes-field" id="notesInput" dir="rtl" rows="3"
+                   placeholder="مثلا رسیدین تماس بگیرین یا..." aria-label="توضیحات سفارش"></textarea>
           </div>
 
           <div class="notes-row notes-hidden" id="notesView">
@@ -2018,7 +2025,8 @@
   notesInput.addEventListener('input', () =>
     notesSave.classList.toggle('on', notesInput.value.trim() !== ''));
   notesInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter'){ e.preventDefault(); saveNote(); }
+    /* multiline now: Enter still files the note, Shift+Enter breaks the line */
+    if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); saveNote(); }
     if (e.key === 'Escape'){ notesInput.value = note; notesInput.blur(); paintNotes(!note); }
   });
   notesSave.addEventListener('click', saveNote);
