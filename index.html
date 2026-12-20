@@ -595,6 +595,9 @@
   .alt-save{
     margin:0; height:16px;
     display:flex; align-items:center; gap:4px;
+    /* the offer's blue instead of the saving's green; the seal and the
+       effect below both read this same variable */
+    --save-green:#005DE1;
     font-size:13px; line-height:20px; font-weight:500; color:var(--save-green);
     white-space:nowrap;
   }
@@ -627,8 +630,8 @@
     animation:fx-pass .38s cubic-bezier(.2,.8,.3,1) calc(var(--start) + var(--i) * var(--step)) both;
   }
   @keyframes fx-pass{
-    0%  { transform:scale(1);    color:#000;    text-shadow:0 0 0 #3ee88d00; }
-    28% { transform:scale(1.28); color:#29d377; text-shadow:0 0 7px #3ee88d99; }
+    0%  { transform:scale(1);    color:#000;    text-shadow:0 0 0 #3d8bff00; }
+    28% { transform:scale(1.28); color:#3d8bff; text-shadow:0 0 7px #3d8bff99; }
     to  { transform:none;        color:var(--pc); text-shadow:none; }
   }
   .fx-burst{ position:absolute; left:0; top:10px; width:0; height:0; pointer-events:none; }
@@ -657,25 +660,27 @@
   /* ---- «×۲»: the bundle ribbon (Kamyar › Bundle, 1098:3750) ----
      The design's corner band with its soft wave, in blue #005DE1, and the
      count in white Bold 11 turned 45° along it, as in the source. The band
-     is 36px of the 69px shot. The shot's r16 eats the corner itself, so the
-     count is centred on what is actually visible of the band — midway between
-     the rounded corner (6.6px in) and the wave (about 25px in), i.e. 15.8px
-     in from the corner — rather than at the source's 0.495 of the frame.
-     The sign is drawn, not typed: a font «×» turned 45° is a «+». The drawn
-     one is a plus in the text's own frame, which the 45° turns into a «×». */
+     is 36px of the 69px shot. The count (Bold 12) is optically aligned: the
+     centre of its ink — the drawn «×» and the «۲»'s actual glyph, not their
+     boxes — sits on the centroid of the blue that is actually visible once
+     the shot's r16 has cut the corner, (55.9, 13.0) in the shot. The box
+     position below is that, less the ink's own offset from the box centre.
+     The sign is drawn, not typed, and is a «×» along the turned line, like
+     the «۲» beside it: its strokes cross the line at 45°, as a «×» does on
+     an ordinary line of text. */
   .pack-rib{
     position:absolute; inset:0; z-index:1;
     border-radius:16px; overflow:hidden; pointer-events:none;
   }
   .pack-rib svg.rib{ position:absolute; top:0; right:0; width:36px; height:36px; }
   .pack-rib b{
-    position:absolute; left:57.83px; top:11.17px;
+    position:absolute; left:55.33px; top:12.65px;
     display:flex; align-items:center; gap:1px;
     transform:translate(-50%, -50%) rotate(45deg);
-    font-size:11px; line-height:20px; font-weight:700; color:#fff;
+    font-size:12px; line-height:20px; font-weight:700; color:#fff;
     white-space:nowrap;
   }
-  .pack-rib b svg{ display:block; flex:none; width:7px; height:7px; }
+  .pack-rib b svg{ display:block; flex:none; width:7.6px; height:7.6px; }
 
   /* The alternative's shot carries the design's own border gradient — Green/300,
      Green/50 at 25%, Gray/0 — turning once a second, so the green sweeps round
@@ -1881,8 +1886,8 @@
   }
   /* a pack wears the bundle ribbon on its shot */
   const RIB_SVG = '<svg class="rib" viewBox="0 0 61 61" aria-hidden="true"><path d="M0.000203833 -0.18868C1.69951 1.51062 1.94741 4.8916 3.64671 6.5909C5.34601 8.2902 8.61166 8.42277 10.311 10.1221C12.0101 11.8212 12.1428 15.087 13.8421 16.7863C15.5414 18.4856 18.8071 18.6182 20.5064 20.3175C22.2057 22.0168 22.3382 25.2824 24.0375 26.9817C25.7368 28.681 29.0025 28.8136 30.7018 30.5129C32.4011 32.2122 32.5337 35.4779 34.233 37.1772C35.9323 38.8765 39.1979 39.009 40.8972 40.7083C42.5965 42.4076 42.7291 45.6733 44.4284 47.3726C46.1277 49.0719 49.3933 49.2044 51.0926 50.9037C52.7919 52.603 52.9245 55.8687 54.6238 57.568C56.3231 59.2673 59.3959 59.207 61.0952 60.9063L102.315 19.6868L41.2197 -41.4082L0.000203833 -0.18868Z" fill="#005DE1"/></svg>';
-  /* the ribbon's «×»: a plus in the turned text's frame, so a cross on screen */
-  const RIB_X = '<svg viewBox="0 0 7 7" aria-hidden="true"><path d="M3.5 .9v5.2M.9 3.5h5.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  /* the ribbon's «×», a cross in the turned text's own frame */
+  const RIB_X = '<svg viewBox="0 0 7 7" aria-hidden="true"><path d="M1.4 1.4l4.2 4.2M5.6 1.4 1.4 5.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function thumbOf(it, cls, extra){
     const rib = it.pack
       ? `<span class="pack-rib" aria-hidden="true">${RIB_SVG}<b dir="ltr">${RIB_X}<span>${fa(it.pack)}</span></b></span>` : '';
@@ -2005,8 +2010,8 @@
     if (on) playProfit(swapAlt.querySelector('.fx-profit'), 720);
   }
 
-  /* jet-home's sparkle burst, as is: [kind, size, x, y, spin, colour, dx, dy, delay] */
-  const FX_BURST = [["s",14,-30,15,40,"#5fdc95",-4,4,0],["s",8,-14,-17,-30,"#13a457",-2,-5,30],["d",7,-4,-21,0,"#c3f23c",1,-6,20],["d",5,-40,-6,0,"#9be7bf",-5,-3,60],["s",10,-46,10,25,"#b8f0cf",-6,5,40],["d",4,-22,24,0,"#13a457",-2,5,10],["s",6,-50,-17,-20,"#13a457",-5,-4,80],["d",6,-2,22,0,"#c3f23c",0,6,50],["d",3,-33,-24,0,"#5fdc95",-3,-6,90],["s",11,-8,-28,15,"#d4f7a8",1,-7,70]];
+  /* jet-home's sparkle burst, in the offer's blues: [kind, size, x, y, spin, colour, dx, dy, delay] */
+  const FX_BURST = [["s",14,-30,15,40,"#5b9bff",-4,4,0],["s",8,-14,-17,-30,"#005de1",-2,-5,30],["d",7,-4,-21,0,"#8ec5ff",1,-6,20],["d",5,-40,-6,0,"#a9c9ff",-5,-3,60],["s",10,-46,10,25,"#c4daff",-6,5,40],["d",4,-22,24,0,"#005de1",-2,5,10],["s",6,-50,-17,-20,"#005de1",-5,-4,80],["d",6,-2,22,0,"#8ec5ff",0,6,50],["d",3,-33,-24,0,"#5b9bff",-3,-6,90],["s",11,-8,-28,15,"#d6e6ff",1,-7,70]];
   const FX_SPARK = 'M10 0C10.9 5.4 14.6 9.1 20 10 14.6 10.9 10.9 14.6 10 20 9.1 14.6 5.4 10.9 0 10 5.4 9.1 9.1 5.4 10 0Z';
   /* Rebuilt on every play, so it restarts each time the offer opens. Each
      letter's box is read off the laid-out line (the row is still collapsed,
