@@ -522,11 +522,11 @@
     flex:none; height:32px; padding:0 12px;
     display:flex; align-items:center; justify-content:center; gap:6px;
     border:none; border-radius:999px; cursor:pointer;
-    background:var(--accent); color:#fff;
+    background:#005DE1; color:#fff;   /* the offer's blue, as on the ×۲ ribbon */
     font-size:13px; line-height:20px; font-weight:500;
     transition: background .2s ease, transform .12s ease;
   }
-  .swap-pill:hover{ background:var(--accent-dark); }
+  .swap-pill:hover{ background:#004AB4; }
   .swap-pill:active{ transform:scale(.96); }
   .swap-pill svg{ display:block; flex:none; transition: transform .42s var(--soft); }
   .swap.open .swap-pill svg{ transform:rotate(180deg); }
@@ -587,6 +587,10 @@
     display:block; white-space:nowrap; text-overflow:ellipsis;
     -webkit-line-clamp:unset;
   }
+  /* the offer is a step shorter than a basket row: title, 8 (CartItemRow's own
+     gap), then the price lines — not pushed apart to fill 80px, so the
+     title stays with the saving it describes */
+  .item--alt .item-body{ height:auto; justify-content:flex-start; gap:8px; }
   .alt-info{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
   .alt-save{
     margin:0; height:16px;
@@ -652,24 +656,26 @@
 
   /* ---- «×۲»: the bundle ribbon (Kamyar › Bundle, 1098:3750) ----
      The design's corner band with its soft wave, in blue #005DE1, and the
-     count in white Bold 11 turned 45° along it, as in the source. Turned, a
-     «×» would read as «+», so the sign alone is turned back upright.
-     The band is pulled well into the corner: 28px of the 69px shot. The
-     shot's r16 eats the corner itself, so the count sits midway across what
-     is left of the band (12.5px in from the corner, 3.7px clear of the
-     wave), not at the source's 0.495. */
+     count in white Bold 11 turned 45° along it, as in the source. The band
+     is 36px of the 69px shot. The shot's r16 eats the corner itself, so the
+     count is centred on what is actually visible of the band — midway between
+     the rounded corner (6.6px in) and the wave (about 25px in), i.e. 15.8px
+     in from the corner — rather than at the source's 0.495 of the frame.
+     The sign is drawn, not typed: a font «×» turned 45° is a «+». The drawn
+     one is a plus in the text's own frame, which the 45° turns into a «×». */
   .pack-rib{
     position:absolute; inset:0; z-index:1;
     border-radius:16px; overflow:hidden; pointer-events:none;
   }
-  .pack-rib svg{ position:absolute; top:0; right:0; width:28px; height:28px; }
+  .pack-rib svg.rib{ position:absolute; top:0; right:0; width:36px; height:36px; }
   .pack-rib b{
-    position:absolute; left:60.16px; top:8.84px;
+    position:absolute; left:57.83px; top:11.17px;
+    display:flex; align-items:center; gap:1px;
     transform:translate(-50%, -50%) rotate(45deg);
     font-size:11px; line-height:20px; font-weight:700; color:#fff;
     white-space:nowrap;
   }
-  .pack-rib b i{ display:inline-block; font-style:normal; transform:rotate(-45deg); }
+  .pack-rib b svg{ display:block; flex:none; width:7px; height:7px; }
 
   /* The alternative's shot carries the design's own border gradient — Green/300,
      Green/50 at 25%, Gray/0 — turning once a second, so the green sweeps round
@@ -1874,10 +1880,12 @@
          + `<i style="background-image:url(${PHOTOS[i]})"></i>${extra || ''}</div>`;
   }
   /* a pack wears the bundle ribbon on its shot */
-  const RIB_SVG = '<svg viewBox="0 0 61 61" aria-hidden="true"><path d="M0.000203833 -0.18868C1.69951 1.51062 1.94741 4.8916 3.64671 6.5909C5.34601 8.2902 8.61166 8.42277 10.311 10.1221C12.0101 11.8212 12.1428 15.087 13.8421 16.7863C15.5414 18.4856 18.8071 18.6182 20.5064 20.3175C22.2057 22.0168 22.3382 25.2824 24.0375 26.9817C25.7368 28.681 29.0025 28.8136 30.7018 30.5129C32.4011 32.2122 32.5337 35.4779 34.233 37.1772C35.9323 38.8765 39.1979 39.009 40.8972 40.7083C42.5965 42.4076 42.7291 45.6733 44.4284 47.3726C46.1277 49.0719 49.3933 49.2044 51.0926 50.9037C52.7919 52.603 52.9245 55.8687 54.6238 57.568C56.3231 59.2673 59.3959 59.207 61.0952 60.9063L102.315 19.6868L41.2197 -41.4082L0.000203833 -0.18868Z" fill="#005DE1"/></svg>';
+  const RIB_SVG = '<svg class="rib" viewBox="0 0 61 61" aria-hidden="true"><path d="M0.000203833 -0.18868C1.69951 1.51062 1.94741 4.8916 3.64671 6.5909C5.34601 8.2902 8.61166 8.42277 10.311 10.1221C12.0101 11.8212 12.1428 15.087 13.8421 16.7863C15.5414 18.4856 18.8071 18.6182 20.5064 20.3175C22.2057 22.0168 22.3382 25.2824 24.0375 26.9817C25.7368 28.681 29.0025 28.8136 30.7018 30.5129C32.4011 32.2122 32.5337 35.4779 34.233 37.1772C35.9323 38.8765 39.1979 39.009 40.8972 40.7083C42.5965 42.4076 42.7291 45.6733 44.4284 47.3726C46.1277 49.0719 49.3933 49.2044 51.0926 50.9037C52.7919 52.603 52.9245 55.8687 54.6238 57.568C56.3231 59.2673 59.3959 59.207 61.0952 60.9063L102.315 19.6868L41.2197 -41.4082L0.000203833 -0.18868Z" fill="#005DE1"/></svg>';
+  /* the ribbon's «×»: a plus in the turned text's frame, so a cross on screen */
+  const RIB_X = '<svg viewBox="0 0 7 7" aria-hidden="true"><path d="M3.5 .9v5.2M.9 3.5h5.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function thumbOf(it, cls, extra){
     const rib = it.pack
-      ? `<span class="pack-rib" aria-hidden="true">${RIB_SVG}<b dir="ltr"><i>×</i>${fa(it.pack)}</b></span>` : '';
+      ? `<span class="pack-rib" aria-hidden="true">${RIB_SVG}<b dir="ltr">${RIB_X}<span>${fa(it.pack)}</span></b></span>` : '';
     return thumb(it.thumb, cls, rib + (extra || ''));
   }
   /* CartItemRow: `oos` is its outOfStock state — no badge, no struck price,
