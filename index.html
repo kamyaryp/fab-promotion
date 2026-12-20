@@ -641,15 +641,16 @@
 
   /* ---- «×۲»: the bundle ribbon (Kamyar › Bundle, 1098:3750) ----
      The design's corner band with its soft wave, in blue #005DE1 with the
-     count in white Bold 13. Just «×۲» needs less band than «پک ۶ تایی», so
-     the corner is 44px of the 69px shot, covering less of the photo. The
-     count stands upright, not at the design's 45°: turned, «×» reads as «+».
-     The shot's own r16 cuts the corner off. */
+     count in white Bold 13. The count stands upright, not at the design's
+     45°: turned, «×» reads as «+». The band is drawn into the corner as far
+     as the count allows — its wave keeps 2.5px of blue past the count's ink
+     at the nearest point — so it is 39px of the 69px shot; the count stays
+     where it was. The shot's own r16 cuts the corner off. */
   .pack-rib{
     position:absolute; inset:0; z-index:1;
     border-radius:16px; overflow:hidden; pointer-events:none;
   }
-  .pack-rib svg{ position:absolute; top:0; right:0; width:44px; height:44px; }
+  .pack-rib svg{ position:absolute; top:0; right:0; width:39px; height:39px; }
   .pack-rib b{
     position:absolute; left:57px; top:13px;
     transform:translate(-50%, -50%);
