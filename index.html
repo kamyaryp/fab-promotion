@@ -29,7 +29,8 @@
     --gray-0:   #FFFFFF;
     --gray-50:  #FAFAFA;
     --gray-100: #F5F5F5;
-    --gray-200: #E8E8E8;   /* the cart page's own ground */
+    --gray-200: #E8E8E8;
+    --terra:    #F6F4F1;   /* the cart page's own ground: Surface/Terra - Secondary */
     --gray-400: #BDBDBD;
     --gray-500: #999999;
     --gray-600: #737373;
@@ -236,14 +237,13 @@
   .items-card > *{ position:relative; z-index:1; }
 
   /* ---- header: TopNavigation / fixed ----
-     White, full bleed, a 60px headerFrame (8 / 16) with the ghost circle
+     No fill of its own — it sits on the page's terra ground. Full bleed, a 60px headerFrame (8 / 16) with the ghost circle
      button on the left and the title (Medium 17/32) filling the rest. The
      12px above it keeps the button clear of the frame's 48px corner. */
   .cart-head{
     display:flex; align-items:center; gap:16px;
     height:72px; padding:20px 16px 8px;
     margin:0 calc(var(--page-pad) * -1) 0;
-    background: var(--gray-0);
   }
   /* Button / ghost · medium · circle */
   .icon-btn{
@@ -759,7 +759,7 @@
   .cart-surface{
     position:absolute; inset:0;
     z-index:10;                       /* under the bar, over the black page */
-    background: var(--gray-200);
+    background: var(--terra);
     clip-path: inset(calc(100% - 88px) 17px 22px 17px round 33px);
     /* A plain CSS transition, deliberately. Driving this from script with
        Element.animate() instead was measurably worse on real hardware — same
@@ -809,7 +809,7 @@
   .bar-dock::before{
     content:''; position:absolute; left:0; right:0; bottom:0; z-index:-1;
     height:calc(16px + 72px + var(--bar-bottom));
-    background: linear-gradient(180deg, rgba(232,232,232,0) 0%, var(--gray-200) 100%);
+    background: linear-gradient(180deg, rgba(246,244,241,0) 0%, var(--terra) 100%);
     opacity:0; transition: opacity .3s ease;
     pointer-events:none;
   }
