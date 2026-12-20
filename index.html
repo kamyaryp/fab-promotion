@@ -472,7 +472,9 @@
   }
   .swap::before{
     content:''; position:absolute; inset:0; z-index:0; opacity:0;
-    background: linear-gradient(180deg, #F4F3EC 0%, #F0F4EC 75%, var(--green-100) 100%);
+    /* the same ramp as before, now running into the ×۲ ribbon's blue: #005DE1
+       at 5% over white at 75%, at 12% at the foot */
+    background: linear-gradient(180deg, #F4F3EC 0%, #F2F6FD 75%, #E0ECFB 100%);
     transition: opacity .5s ease;
   }
   .swap.open::before{ opacity:1; }
@@ -569,6 +571,11 @@
   }
   /* the same two lines as the price block beside it — a 16px line, 8, a
      14px line — so each line sits level with its price */
+  /* the offer's title stays on one line, cut with «…» when it runs long */
+  .item--alt .item-name{
+    display:block; white-space:nowrap; text-overflow:ellipsis;
+    -webkit-line-clamp:unset;
+  }
   .alt-info{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
   .alt-save{
     margin:0; height:16px;
@@ -632,21 +639,21 @@
     .fx-burst{ display:none; }
   }
 
-  /* ---- «پک ۲ تایی»: the bundle ribbon (Kamyar › Bundle, 1098:3750) ----
-     A #F2D2AA band across the shot's top-right corner, its inner edge a soft
-     wave, Bold 11 #5C3D14 along it at 45°. On the 136px card it is a 60px
-     corner; here it is 50px of a 69px shot, with the text at full size, still
-     halfway into the band (0.495 of the corner), and the shot's own r16 cuts
-     the corner off. */
+  /* ---- «×۲»: the bundle ribbon (Kamyar › Bundle, 1098:3750) ----
+     The design's corner band with its soft wave, in blue #005DE1 with the
+     count in white Bold 13. Just «×۲» needs less band than «پک ۶ تایی», so
+     the corner is 44px of the 69px shot, covering less of the photo. The
+     count stands upright, not at the design's 45°: turned, «×» reads as «+».
+     The shot's own r16 cuts the corner off. */
   .pack-rib{
     position:absolute; inset:0; z-index:1;
     border-radius:16px; overflow:hidden; pointer-events:none;
   }
-  .pack-rib svg{ position:absolute; top:0; right:0; width:50px; height:50px; }
+  .pack-rib svg{ position:absolute; top:0; right:0; width:44px; height:44px; }
   .pack-rib b{
-    position:absolute; left:51.5px; top:17.5px;
-    transform:translate(-50%, -50%) rotate(45deg);
-    font-size:11px; line-height:20px; font-weight:700; color:#5C3D14;
+    position:absolute; left:57px; top:13px;
+    transform:translate(-50%, -50%);
+    font-size:13px; line-height:20px; font-weight:700; color:#fff;
     white-space:nowrap;
   }
 
@@ -1853,10 +1860,10 @@
          + `<i style="background-image:url(${PHOTOS[i]})"></i>${extra || ''}</div>`;
   }
   /* a pack wears the bundle ribbon on its shot */
-  const RIB_SVG = '<svg viewBox="0 0 61 61" aria-hidden="true"><path d="M0.000203833 -0.18868C1.69951 1.51062 1.94741 4.8916 3.64671 6.5909C5.34601 8.2902 8.61166 8.42277 10.311 10.1221C12.0101 11.8212 12.1428 15.087 13.8421 16.7863C15.5414 18.4856 18.8071 18.6182 20.5064 20.3175C22.2057 22.0168 22.3382 25.2824 24.0375 26.9817C25.7368 28.681 29.0025 28.8136 30.7018 30.5129C32.4011 32.2122 32.5337 35.4779 34.233 37.1772C35.9323 38.8765 39.1979 39.009 40.8972 40.7083C42.5965 42.4076 42.7291 45.6733 44.4284 47.3726C46.1277 49.0719 49.3933 49.2044 51.0926 50.9037C52.7919 52.603 52.9245 55.8687 54.6238 57.568C56.3231 59.2673 59.3959 59.207 61.0952 60.9063L102.315 19.6868L41.2197 -41.4082L0.000203833 -0.18868Z" fill="#F2D2AA"/></svg>';
+  const RIB_SVG = '<svg viewBox="0 0 61 61" aria-hidden="true"><path d="M0.000203833 -0.18868C1.69951 1.51062 1.94741 4.8916 3.64671 6.5909C5.34601 8.2902 8.61166 8.42277 10.311 10.1221C12.0101 11.8212 12.1428 15.087 13.8421 16.7863C15.5414 18.4856 18.8071 18.6182 20.5064 20.3175C22.2057 22.0168 22.3382 25.2824 24.0375 26.9817C25.7368 28.681 29.0025 28.8136 30.7018 30.5129C32.4011 32.2122 32.5337 35.4779 34.233 37.1772C35.9323 38.8765 39.1979 39.009 40.8972 40.7083C42.5965 42.4076 42.7291 45.6733 44.4284 47.3726C46.1277 49.0719 49.3933 49.2044 51.0926 50.9037C52.7919 52.603 52.9245 55.8687 54.6238 57.568C56.3231 59.2673 59.3959 59.207 61.0952 60.9063L102.315 19.6868L41.2197 -41.4082L0.000203833 -0.18868Z" fill="#005DE1"/></svg>';
   function thumbOf(it, cls, extra){
     const rib = it.pack
-      ? `<span class="pack-rib" aria-hidden="true">${RIB_SVG}<b dir="rtl">پک ${fa(it.pack)} تایی</b></span>` : '';
+      ? `<span class="pack-rib" aria-hidden="true">${RIB_SVG}<b dir="ltr">×${fa(it.pack)}</b></span>` : '';
     return thumb(it.thumb, cls, rib + (extra || ''));
   }
   /* CartItemRow: `oos` is its outOfStock state — no badge, no struck price,
