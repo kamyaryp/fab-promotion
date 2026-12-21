@@ -1848,10 +1848,13 @@
     box-shadow:inset 0 0 0 1px #EFEEEB;
   }
   .up-q .pc__thumb img{ object-fit:contain; }
-  /* the old price only on the chosen card, as jet-home */
-  .up-q .price-was{ transition:opacity .18s ease; }
-  .up-q:not(.is-sel) .price-was{ opacity:0; }
+  /* every card's price sits right under its title, so the prices line up
+     (the cards keep one height; the old price, shown on every pack to tempt,
+     hangs below) */
+  .up-q .pc__text .price{ margin-top:0; }
   /* the pack badge in full blue with white text, as on the cart's replacement */
+  /* clipped to the shot's 24px corner, so the solid ribbon stays inside the card */
+  .up-q .pc__rib{ border-top-right-radius:24px; overflow:hidden; }
   .up-q .pc__rib svg path{ fill:#005DE1; }
   .up-q .pc__rib b{ color:#fff; }
   .up-q .pc__ring circle{ fill:#005DE1; stroke:#fff; }
@@ -3570,7 +3573,9 @@
       + `<span class="up-pf__fx" aria-hidden="true">` + UP_FX.map(([k, z, x, y, rt, c, dx, dy, d]) =>
         `<i class="${k === 'd' ? 'dot' : ''}" style="--z:${z}px;--x:${x}px;--y:${y}px;--r:${rt}deg;--c:${c};--dx:${dx}px;--dy:${dy}px;--d:${d}ms">${k === 's' ? UP_STAR : ''}</i>`).join('') + `</span>`);
   }
-  /* x۱ → row start, the last → row end, between → centred (0.48 s ease-out, as jet-home) */
+  /* The row opens at its start. A chosen card that is cut off glides just
+     far enough to be whole, 16px in from the edge (0.48 s ease-out, as jet-home);
+     one already in view doesn't move the row. */
   const upRow = upEl.querySelector('.up__scroller');
   let upAnim = 0;
   function upGlide(q, now){
@@ -3579,8 +3584,8 @@
     if (maxS <= 0) return;
     const r = upRow.getBoundingClientRect(), c = upRow.querySelector(`.up-q[data-q="${q}"]`).getBoundingClientRect();
     /* RTL: scrollLeft runs 0 (start, right) → −maxS (end, left) */
-    const to = q === 1 ? 0 : q === 3 ? -maxS
-      : Math.min(0, Math.max(-maxS, upRow.scrollLeft + (c.left + c.width / 2) - (r.left + r.width / 2)));
+    const need = c.left < r.left + 16 ? c.left - (r.left + 16) : c.right > r.right - 16 ? c.right - (r.right - 16) : 0;
+    const to = now ? 0 : Math.min(0, Math.max(-maxS, upRow.scrollLeft + need));
     const from = upRow.scrollLeft, d = to - from;
     if (now || Math.abs(d) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches){ upRow.scrollLeft = to; return; }
     const t0 = performance.now();
