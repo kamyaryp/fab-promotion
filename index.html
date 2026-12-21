@@ -322,8 +322,11 @@
     display:flex; gap:12px; align-items:center; justify-content:flex-end;
     padding:16px;
   }
+  /* At least the design's 80, but never less than its content: a two-line
+     title over a price with a struck one is 40 + 8 + 38 = 86, which in a fixed
+     80 overflowed and pushed the counter 6px into the row's bottom padding. */
   .item-body{
-    flex:1 1 0; min-width:0; height:80px;
+    flex:1 1 0; min-width:0; min-height:80px;
     display:flex; flex-direction:column; gap:8px;
     align-items:flex-end; justify-content:space-between;
   }
@@ -342,7 +345,9 @@
     text-align:right; overflow:hidden;
     display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
   }
-  .item-bot{ display:flex; align-items:center; justify-content:space-between; gap:4px; width:100%; padding-left:4px; }
+  /* bottom-aligned, so the counter always lands on the content's bottom edge
+     — 16 above the divider in every row — even beside the 38px two-line price */
+  .item-bot{ display:flex; align-items:flex-end; justify-content:space-between; gap:4px; width:100%; padding-left:4px; }
 
   /* ---- CartItemRow / outOfStock ----
      Grey title, a disabled price, «تمام شد!» in place of the counter and a
@@ -468,7 +473,9 @@
      block expanding rather than as a swap of two views. */
   .swap{
     position:relative;
-    display:flex; flex-direction:column; gap:12px;
+    /* 16 = an ordinary row's own padding, so while the block is shut its row is
+       spaced exactly like the rows around it */
+    display:flex; flex-direction:column; gap:16px;
   }
   .swap::before{
     content:''; position:absolute; inset:0; z-index:0; opacity:0;
@@ -488,7 +495,7 @@
   }
   .swap.open .swap-edge{ height:8px; opacity:1; }
   .swap-edge svg{ display:block; width:100%; height:8px; }
-  .swap-edge--bot{ transform:scaleX(-1) scaleY(-1); margin-top:-12px; }
+  .swap-edge--bot{ transform:scaleX(-1) scaleY(-1); margin-top:-16px; }
   .swap.open .swap-edge--bot{ margin-top:0; }
 
   .swap .item{ padding:0 16px; }
@@ -535,7 +542,7 @@
      later so it arrives into space that already exists */
   .swap-alt{
     flex:none; height:0; overflow:hidden;
-    margin-top:-12px;
+    margin-top:-16px;
     transition:
       height     var(--swap-dur) var(--soft),
       margin-top var(--swap-dur) var(--soft);
