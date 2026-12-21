@@ -1795,6 +1795,9 @@
     transition:transform .28s cubic-bezier(.4,0,1,1);
   }
   .up.on .up__sheet{ transform:none; transition:transform .52s cubic-bezier(.2,.9,.25,1); }
+  .up__sheet.drag{ transition:none !important; }
+  .up__hero{ touch-action:none; cursor:grab; }
+  .up__sheet.drag .up__hero{ cursor:grabbing; }
 
   /* hero */
   .up__hero{
@@ -1804,24 +1807,36 @@
       radial-gradient(closest-side at 50% 52%, rgba(255,255,255,.26), rgba(255,255,255,0)) 50% 52% / 260px 260px no-repeat,
       radial-gradient(140% 110% at 50% 0%, #1F6FFF 0%, #005DE1 55%, #004FC2 100%);
   }
-  /* two faint rings around the shot, like the promo band's light */
-  .up__hero::before, .up__hero::after{
-    content:''; position:absolute; left:50%; top:52%; border-radius:50%;
-    border:1px solid rgba(255,255,255,.14); transform:translate(-50%,-50%);
+  /* two faint orbits around the shot; their stars ride them, slowly, the
+     inner one way and the outer the other, and twinkle as they go */
+  .up__orb{
+    position:absolute; left:50%; top:52%; z-index:1; border-radius:50%;
+    border:1px solid rgba(255,255,255,.14); pointer-events:none;
+    transform:translate(-50%,-50%);
   }
-  .up__hero::before{ width:212px; height:212px; }
-  .up__hero::after{ width:300px; height:300px; border-color:rgba(255,255,255,.08); }
+  .up.on .up__orb{ animation:upOrb 70s linear infinite; }
+  .up__orb--a{ width:212px; height:212px; }
+  .up__orb--b{ width:300px; height:300px; border-color:rgba(255,255,255,.08); }
+  .up.on .up__orb--b{ animation-duration:110s; animation-direction:reverse; }
+  @keyframes upOrb{ to{ transform:translate(-50%,-50%) rotate(360deg); } }
+  .up__sat{ position:absolute; inset:0; transform:rotate(var(--a)); }
   .up__grab{ position:absolute; top:8px; left:50%; width:36px; height:4px; margin-left:-18px; border-radius:2px; background:rgba(255,255,255,.45); z-index:3; }
+  /* glass: the hero blurred behind it, a light top edge and a hairline rim */
   .up__x{
     position:absolute; top:14px; left:14px; z-index:3; width:36px; height:36px;
-    display:grid; place-items:center; border:0; border-radius:50%; cursor:pointer;
-    background:rgba(255,255,255,.16); color:#fff; transition:background .2s ease;
+    display:grid; place-items:center; border:0; border-radius:50%; cursor:pointer; color:#fff;
+    background:linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.1) 100%);
+    -webkit-backdrop-filter:blur(12px) saturate(1.4); backdrop-filter:blur(12px) saturate(1.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 .5px rgba(255,255,255,.4), 0 4px 12px rgba(0,26,90,.22);
+    transition:background .2s ease, transform .15s ease;
   }
-  .up__x:hover{ background:rgba(255,255,255,.26); }
+  .up__x:hover{ background:linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.16) 100%); }
+  .up__x:active{ transform:scale(.92); }
   .up__x svg{ width:20px; height:20px; }
-  .up__star{ position:absolute; z-index:1; color:#fff; opacity:0; }
+  .up__star{ position:absolute; left:50%; top:0; width:var(--z); height:var(--z);
+    margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2); color:#fff; opacity:0; }
   .up__star svg{ display:block; width:100%; height:100%; }
-  .up.on .up__star{ animation:upTw 2.6s ease-in-out var(--d) infinite; }
+  .up.on .up__star{ animation:upTw 2.8s ease-in-out var(--d) infinite; }
   @keyframes upTw{ 0%,100%{ opacity:.25; transform:scale(.7); } 50%{ opacity:.9; transform:scale(1); } }
 
   .up__pile{ position:relative; z-index:2; width:128px; height:128px; margin-top:8px; }
@@ -1879,10 +1894,11 @@
   .up__bar{ display:flex; flex-direction:column; gap:8px; }
   .up__line{ display:flex; align-items:center; justify-content:space-between; gap:8px; white-space:nowrap; }
   .up__k{ display:flex; align-items:center; gap:6px; font-size:13px; line-height:20px; color:var(--ds-text-2); }
-  .up__v{ display:flex; align-items:center; gap:6px; font-size:12px; line-height:20px; color:var(--ds-text-2); }
-  .up__v .price-main{ font-size:15px; height:16px; color:#000; }
+  .up__cap{ margin:0 0 -2px; font-size:12px; line-height:18px; font-weight:500; color:var(--ds-text-3); }
+  .up__v{ display:flex; align-items:baseline; gap:4px; font-size:12px; line-height:20px; color:var(--ds-text-2); }
+  .up__v b{ font-size:15px; line-height:20px; font-weight:700; color:#000; }
   .up__bar--pack .up__k{ color:#005DE1; font-weight:700; }
-  .up__bar--pack .up__v .price-main{ color:#005DE1; }
+  .up__bar--pack .up__v b{ color:#005DE1; }
   .up__trk{ position:relative; height:8px; border-radius:4px; background:#fff; box-shadow:inset 0 0 0 1px #EBEBEB; }
   .up__fill{
     position:absolute; top:0; bottom:0; right:0; width:var(--w); border-radius:4px;
@@ -1919,6 +1935,7 @@
   .up__alt:hover{ background:var(--ds-surface); color:#000; }
   @media (prefers-reduced-motion: reduce){
     .up *, .up.on *{ transition-duration:.01s !important; transition-delay:0s !important; animation:none !important; }
+    .up.on .up__star{ opacity:.6; }
   }
 </style>
 </head>
@@ -3379,7 +3396,7 @@
   const phoneBox = document.getElementById('phone');
   /* the «پک دوتایی» sheet (styles under .up) */
   const UPP = HC_UP.up;
-  const upVal = (n) => `<span class="price-main">${money(n)}</span><span>هر عدد</span>`;
+  const upVal = (n) => `<b>${fa(n)}</b><span>تومان</span>`;
   phoneBox.insertAdjacentHTML('beforeend', `
     <div class="up" id="up" aria-hidden="true">
       <button class="up__scrim" type="button" data-up="close" tabindex="-1" aria-label="بستن"></button>
@@ -3387,8 +3404,9 @@
         <div class="up__hero">
           <span class="up__grab"></span>
           <button class="up__x" type="button" data-up="close" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-          ${[[64,38,12,'.1s'],[300,52,9,'.9s'],[86,140,8,'1.5s'],[292,150,12,'.4s'],[250,22,7,'2s']]
-            .map(([x,y,z,d]) => `<i class="up__star" style="right:${x}px;top:${y}px;width:${z}px;height:${z}px;--d:${d}"><svg viewBox="0 0 12 12"><path fill="currentColor" d="M6 0c.4 3.2 1.8 5.1 6 6-4.2.9-5.6 2.8-6 6-.4-3.2-1.8-5.1-6-6 4.2-.9 5.6-2.8 6-6z"/></svg></i>`).join('')}
+          ${[['a', [[62,11,'.1s'],[238,8,'1.3s']]], ['b', [[22,9,'.7s'],[118,12,'.3s'],[204,7,'1.8s'],[300,10,'1s']]]]
+            .map(([o, st]) => `<span class="up__orb up__orb--${o}">` + st.map(([a,z,d]) =>
+              `<span class="up__sat" style="--a:${a}deg"><i class="up__star" style="--z:${z}px;--d:${d}"><svg viewBox="0 0 12 12"><path fill="currentColor" d="M6 0c.4 3.2 1.8 5.1 6 6-4.2.9-5.6 2.8-6 6-.4-3.2-1.8-5.1-6-6 4.2-.9 5.6-2.8 6-6z"/></svg></i></span>`).join('') + `</span>`).join('')}
           <div class="up__pile">
             <span class="up__ghost"></span>
             <div class="up__shot">
@@ -3404,6 +3422,7 @@
           <h3 class="up__title" id="upTitle">دوتایی بخر، ${fa(UPP.was - UPP.price)} تومان سود کن</h3>
           <p class="up__name">پک دوتایی ${UPP.title}</p>
           <div class="up__bars">
+            <p class="up__cap">قیمت هر عدد</p>
             <div class="up__bar up__bar--one">
               <div class="up__line"><span class="up__k">تکی</span><span class="up__v">${upVal(UPP.was / UPP.pack)}</span></div>
               <div class="up__trk"><i class="up__fill" style="--w:100%"></i></div></div>
@@ -3530,6 +3549,31 @@
     }, 300);
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && upEl.classList.contains('on')) closeUp(); });
+  /* the grabber means it: drag the hero down to let the sheet go (past 96px,
+     or a quick flick); short of that it springs back. Only downward. */
+  (() => {
+    const sh = upEl.querySelector('.up__sheet'), hero = upEl.querySelector('.up__hero');
+    let id = null, y0 = 0, t0 = 0, dy = 0;
+    hero.addEventListener('pointerdown', e => {
+      if (e.target.closest('button') || !upEl.classList.contains('on')) return;
+      id = e.pointerId; y0 = e.clientY; t0 = performance.now(); dy = 0;
+      hero.setPointerCapture(id); sh.classList.add('drag');
+    });
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      dy = Math.max(0, e.clientY - y0);
+      sh.style.transform = `translateY(${dy}px)`;
+    });
+    const end = e => {
+      if (e.pointerId !== id) return;
+      id = null; sh.classList.remove('drag');
+      const v = dy / Math.max(1, performance.now() - t0);
+      if (dy > 96 || (dy > 24 && v > .6)){ sh.style.transform = ''; closeUp(); }
+      else { sh.style.transition = 'transform .35s cubic-bezier(.2,.9,.25,1)'; sh.style.transform = '';
+             setTimeout(() => { sh.style.transition = ''; }, 360); }
+    };
+    hero.addEventListener('pointerup', end); hero.addEventListener('pointercancel', end);
+  })();
 
   homeEl.addEventListener('click', e => {
     const hit = e.target.closest('.ctr__hit'); if (!hit) return;
