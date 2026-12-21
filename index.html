@@ -1834,11 +1834,15 @@
 
   /* cards: the carousel's white card; selected = a 2px black ring and a soft
      lift. On the white sheet the shots keep the faint grey ground and edge. */
-  .up-q{ box-shadow:0 4px 12px #0000; transition:box-shadow .2s ease; user-select:none; -webkit-user-select:none; }
-  .up-q::after{ content:''; position:absolute; inset:0; z-index:3; border-radius:inherit; pointer-events:none;
-    box-shadow:inset 0 0 0 2px transparent; transition:box-shadow .18s ease; }
-  .up-q.is-sel{ box-shadow:0 4px 12px #00000014; }
-  .up-q.is-sel::after{ box-shadow:inset 0 0 0 2px #000; }
+  .up-q{ user-select:none; -webkit-user-select:none; }
+  /* the selection is one ring that travels between the cards: on opening it
+     sits on the can that was tapped, then slides over to the 2-pack */
+  .up__track{ position:relative; }
+  .up__ring{
+    position:absolute; left:0; top:0; z-index:3; pointer-events:none;
+    border-radius:24px; box-shadow:inset 0 0 0 2px #000, 0 4px 12px #00000014;
+    transform-origin:50% 50%;
+  }
   .up .up-q__hit{ position:absolute; inset:0; z-index:4; border-radius:inherit; }
   .up-q .pc__media{ transition:transform .14s ease-out; }
   .up-q:active .pc__media{ transform:scale(.97); }
@@ -1854,7 +1858,7 @@
   .up-q .pc__text .price{ margin-top:0; }
   /* the pack badge in full blue with white text, as on the cart's replacement */
   /* clipped to the shot's 24px corner, so the solid ribbon stays inside the card */
-  .up-q .pc__rib{ border-top-right-radius:24px; overflow:hidden; }
+  .up-q .pc__rib{ top:4px; right:4px; border-top-right-radius:24px; overflow:hidden; }
   .up-q .pc__rib svg path{ fill:#005DE1; }
   .up-q .pc__rib b{ color:#fff; }
   .up-q .pc__ring circle{ fill:#005DE1; stroke:#fff; }
@@ -3441,7 +3445,7 @@
           <button class="up__x" type="button" data-up="close" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M13.4101 12.0063L17.7001 7.71626C18.0901 7.32626 18.0901 6.69626 17.7001 6.30626C17.3101 5.91626 16.6801 5.91626 16.2901 6.30626L12.0001 10.5963L7.71006 6.29628C7.32006 5.90628 6.68006 5.90628 6.29006 6.29628C5.90006 6.68628 5.90006 7.32628 6.29006 7.71628L10.5801 12.0063L6.29006 16.2963C5.90006 16.6863 5.90006 17.3163 6.29006 17.7063C6.49006 17.9063 6.74006 17.9963 7.00006 17.9963C7.26006 17.9963 7.51006 17.8963 7.71006 17.7063L12.0001 13.4163L16.2901 17.7063C16.4901 17.9063 16.7401 17.9963 17.0001 17.9963C17.2601 17.9963 17.5101 17.8963 17.7101 17.7063C18.1001 17.3163 18.1001 16.6863 17.7101 16.2963L13.4201 12.0063H13.4101Z"/></svg></button>
         </header>
         <div class="up__content">
-          <div class="hc__scroller up__scroller"><div class="up__track">${upCardHTML(1)}${upCardHTML(2)}${upCardHTML(3)}</div></div>
+          <div class="hc__scroller up__scroller"><div class="up__track">${upCardHTML(1)}${upCardHTML(2)}${upCardHTML(3)}<span class="up__ring" aria-hidden="true"></span></div></div>
         </div>
         <div class="up__foot">
           <div class="up__priceRow">
@@ -3593,8 +3597,31 @@
     upAnim = requestAnimationFrame(step);
   }
   ['pointerdown', 'wheel', 'touchstart'].forEach(ev => upRow.addEventListener(ev, () => cancelAnimationFrame(upAnim), { passive:true }));
+  /* the ring: placed at once, or carried over with a soft stretch — it
+     leans out toward where it's going, then settles with a little give */
+  const upRingEl = upEl.querySelector('.up__ring');
+  let upRingX = null;
+  function upRing(q, now){
+    const c = upEl.querySelector(`.up-q[data-q="${q}"]`);
+    const x = c.offsetLeft, st = upRingEl.style;
+    st.width = c.offsetWidth + 'px'; st.height = c.offsetHeight + 'px'; st.top = c.offsetTop + 'px';
+    upRingEl.getAnimations().forEach(a => a.cancel());
+    const from = upRingX; upRingX = x;
+    st.transform = `translateX(${x}px)`;
+    if (now || from == null || from === x || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const mid = from + (x - from) * .62;
+    upRingEl.animate([
+      { transform:`translateX(${from}px) scale(1, 1)` },
+      { transform:`translateX(${from + (x - from) * .12}px) scale(.96, .96)`, offset:.14 },
+      { transform:`translateX(${mid}px) scale(1.07, .97)`, offset:.55 },
+      { transform:`translateX(${x + (x - from) * .025}px) scale(1.01, 1.01)`, offset:.82 },
+      { transform:`translateX(${x}px) scale(1, 1)` },
+    ], { duration:620, easing:'cubic-bezier(.45,0,.2,1)' });
+  }
+  let upAuto = 0;
   function upSelect(q, first){
     const prev = upSel; upSel = q;
+    upRing(q, first);
     upEl.querySelectorAll('.up-q').forEach(c => {
       const on = +c.dataset.q === q;
       c.classList.toggle('is-sel', on);
@@ -3611,10 +3638,15 @@
     upEl.setAttribute('aria-hidden', 'false');
     upEl.getBoundingClientRect();
     upEl.classList.add('on');
-    upSelect(2, true);
+    /* it opens on the can that was tapped, then — once the sheet is up — the
+       choice moves over to the 2-pack, and the total rolls up with it */
+    upSelect(1, true);
+    clearTimeout(upAuto);
+    upAuto = setTimeout(() => { if (upEl.classList.contains('on') && upSel === 1) upSelect(2); }, 650);
     setTimeout(() => upEl.querySelector('.up__sheet').focus({ preventScroll:true }), 60);
   }
   function closeUp(){
+    clearTimeout(upAuto);
     upEl.classList.remove('on');
     upEl.setAttribute('aria-hidden', 'true');
     if (upEl.contains(document.activeElement)) document.activeElement.blur();
@@ -3622,7 +3654,7 @@
   upEl.addEventListener('click', e => {
     if (!upEl.classList.contains('on')) return;
     const card = e.target.closest('[data-q]');
-    if (card){ const q = +card.dataset.q; if (q !== upSel) upSelect(q); return; }
+    if (card){ clearTimeout(upAuto); const q = +card.dataset.q; if (q !== upSel) upSelect(q); return; }
     const b = e.target.closest('[data-up]'); if (!b) return;
     const k = b.dataset.up, c = upCard, q = upSel;
     closeUp();
