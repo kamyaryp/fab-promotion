@@ -3396,7 +3396,7 @@
       + `<div class="pc__media"><div class="pc__thumb"><img src="${HC_IMG[p.img]}" alt="" draggable="false"></div>`
       + (off ? `<span class="pc__off">-${fa(off)} ٪</span>` : '')
       + hcCounter() + `</div>`
-      + `<div class="pc__text"><div><p class="pc__title">${p.title}</p>${p.sup ? `<p class="pc__sup">${p.sup}</p>` : ''}</div>${price}</div>`
+      + `<div class="pc__text"><div><p class="pc__title">${p.pack && !p.bare ? `پک ${fa(p.pack)} تایی ` : ''}${p.title}</p>${p.sup ? `<p class="pc__sup">${p.sup}</p>` : ''}</div>${price}</div>`
       + `</article>`;
   }
   function hcSection(sec, si){
@@ -3430,8 +3430,9 @@
      area that picks it */
   const UP_CARD = {
     1: { img:'shilton', title:'کنسرو تن ماهی در روغن شیلتون', price: UPP.was / UPP.pack },
-    2: { ...UPP, title:'کنسرو تن ماهی در روغن شیلتون' },   /* the ribbon already says «پک N تایی» */
-    3: { ...HC_UP.up3, title:'کنسرو تن ماهی در روغن شیلتون' },
+    /* bare: no «پک N تایی» before the title here — the ribbon says it, and the name stays whole */
+    2: { ...UPP, title:'کنسرو تن ماهی در روغن شیلتون', bare:true },
+    3: { ...HC_UP.up3, title:'کنسرو تن ماهی در روغن شیلتون', bare:true },
   };
   const upCardHTML = q => hcCard(UP_CARD[q], true, 'up' + q)
     .replace(hcCounter(), '')
