@@ -1867,17 +1867,17 @@
   .up__fab{ padding:16px; }
   .up .up__cart{
     /* concentric with the sheet: 40 − the 16px gap all round = 24, so 48 tall stays a pill */
-    width:100%; height:48px; border-radius:calc(var(--page-radius) - 8px - 16px); background:#005DE1; color:#fff;
+    width:100%; height:48px; border-radius:calc(var(--page-radius) - 8px - 16px); background:#ed1944; color:#fff;
     display:flex; align-items:center; justify-content:center;
     font-size:15px; line-height:24px; font-weight:500;
     transition:transform .14s ease-out, background-color .2s;
   }
   .up .up__cart:active{ transform:scale(.97); }
-  @media (hover:hover) and (pointer:fine){ .up .up__cart:hover{ background:#004BB8; } }
+  @media (hover:hover) and (pointer:fine){ .up .up__cart:hover{ background:#d6143c; } }
 
   /* savings: a green light passes right → left; each letter swells and glows,
      then stays green, and sparkles leave where the light leaves the text */
-  .up-pf{ --step:34ms; --pc:#005DE1; position:relative; display:block; height:24px; min-width:1px;
+  .up-pf{ --step:34ms; --pc:#007f46; position:relative; display:block; height:24px; min-width:1px;
     font-size:15px; line-height:24px; font-weight:700; white-space:nowrap; }
   .up-pf__base{ color:transparent; }
   .up-pf__sl{
@@ -1888,7 +1888,7 @@
   }
   @keyframes up-pass{
     0%  { transform:scale(1); color:#000; text-shadow:0 0 0 #3ee88d00; }
-    28% { transform:scale(1.28); color:#4D8DFF; text-shadow:0 0 7px #4D8DFF99; }
+    28% { transform:scale(1.28); color:#29d377; text-shadow:0 0 7px #3ee88d99; }
     100%{ transform:none; color:var(--pc); text-shadow:none; }
   }
   .up-pf__fx{ position:absolute; left:0; top:12px; width:0; height:0; pointer-events:none; }
@@ -3530,10 +3530,10 @@
   let upCard = null, upSel = 2;
   /* jet-home's sparkles (kind, size, x, y, spin, colour, drift x, drift y, delay) */
   const UP_FX = [
-    ['s',14,-30,15,40,'#4D8DFF',-4,4,0], ['s',8,-14,-17,-30,'#005DE1',-2,-5,30], ['d',7,-4,-21,0,'#c3f23c',1,-6,20],
-    ['d',5,-40,-6,0,'#9EC2FF',-5,-3,60], ['s',10,-46,10,25,'#B8D2FF',-6,5,40], ['d',4,-22,24,0,'#005DE1',-2,5,10],
-    ['s',6,-50,-17,-20,'#005DE1',-5,-4,80], ['d',6,-2,22,0,'#c3f23c',0,6,50], ['d',3,-33,-24,0,'#4D8DFF',-3,-6,90],
-    ['s',11,-8,-28,15,'#D4E4FF',1,-7,70],
+    ['s',14,-30,15,40,'#5fdc95',-4,4,0], ['s',8,-14,-17,-30,'#13a457',-2,-5,30], ['d',7,-4,-21,0,'#c3f23c',1,-6,20],
+    ['d',5,-40,-6,0,'#9be7bf',-5,-3,60], ['s',10,-46,10,25,'#b8f0cf',-6,5,40], ['d',4,-22,24,0,'#13a457',-2,5,10],
+    ['s',6,-50,-17,-20,'#13a457',-5,-4,80], ['d',6,-2,22,0,'#c3f23c',0,6,50], ['d',3,-33,-24,0,'#5fdc95',-3,-6,90],
+    ['s',11,-8,-28,15,'#d4f7a8',1,-7,70],
   ];
   const UP_STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 0C10.9 5.4 14.6 9.1 20 10 14.6 10.9 10.9 14.6 10 20 9.1 14.6 5.4 10.9 0 10 5.4 9.1 9.1 5.4 10 0Z"/></svg>';
   /* the savings line: never split (the letters keep their joins) — each letter
