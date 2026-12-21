@@ -3540,7 +3540,8 @@
   };
   /* The single can's + asks whenever it would go from 0 to 1: the sheet
      opens on the pack (x۲) and «افزودن به سبد» adds the chosen card — the pack,
-     or the one can after all. Closing it adds nothing. The answer lands after
+     or the one can after all. Closing it (✕, the scrim, Escape) still adds the
+     one can that was tapped — the + was a yes to that. The answer lands after
      the sheet has gone, so the FAB is seen to change. */
   const upEl = document.getElementById('up');
   const upTot = upEl.querySelector('.up__tot'), upPf = upEl.querySelector('.up-pf');
@@ -3657,9 +3658,11 @@
     const card = e.target.closest('[data-q]');
     if (card){ clearTimeout(upAuto); const q = +card.dataset.q; if (q !== upSel) upSelect(q); return; }
     const b = e.target.closest('[data-up]'); if (!b) return;
-    const k = b.dataset.up, c = upCard, q = upSel;
+    upAnswer(b.dataset.up === 'close' ? 1 : upSel);
+  });
+  function upAnswer(q){
+    const c = upCard;
     closeUp();
-    if (k === 'close') return;
     setTimeout(() => {
       const o = UP_OPT[q];
       if (o.id){
@@ -3673,8 +3676,8 @@
       hcRow(c.closest('.pc').dataset.id, 1, 1);
       pushBasket();
     }, 300);
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && upEl.classList.contains('on')) closeUp(); });
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && upEl.classList.contains('on')) upAnswer(1); });
 
   homeEl.addEventListener('click', e => {
     const hit = e.target.closest('.ctr__hit'); if (!hit) return;
