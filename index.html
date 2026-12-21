@@ -1660,11 +1660,16 @@
     position:absolute; right:10px; top:4.9px; z-index:2;
     transform:rotate(8deg); transform-origin:100% 0;
     font-size:20px; line-height:36px; font-weight:800; color:#005DE1; white-space:nowrap;
-    -webkit-text-stroke:8px #fff; paint-order:stroke fill;
     filter:drop-shadow(0 2px 2px rgba(0,0,0,.12));
     pointer-events:none;
   }
   .pc__mult span{ font-size:26px; }
+  .pc__mult i{ display:block; font-style:normal; }
+  /* The white outline is a second copy UNDER the blue one. Safari ignores
+     paint-order on HTML text and painted the 8px stroke over the fill, eating
+     the glyphs; drawn as its own layer behind, the stroke shows only outside. */
+  .pc__mult i.o{ position:absolute; inset:0; color:#fff; -webkit-text-stroke:8px #fff; }
+  .pc__mult i.f{ position:relative; }
   /* one pack badge at a time, picked in the tools (default style 1) */
   .home:not([data-pack="2"]) .pc__ring,
   .home:not([data-pack="3"]) .pc__mult,
@@ -3170,7 +3175,7 @@
     return `<article class="pc ${white ? 'pc--white' : 'pc--noBg'}${off ? ' pc--off' : ''}" data-id="${id}">`
       + (p.pack ? `<span class="pc__rib" aria-hidden="true">${HC_RIB}<b dir="rtl">پک ${fa(p.pack)} تایی</b></span>`
           + `<span class="pc__ring" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#fff" stroke="#005DE1" stroke-width="2" stroke-dasharray="3 3"/></svg><b dir="ltr">${fa(p.pack)}×</b></span>`
-          + `<b class="pc__mult" dir="ltr" aria-hidden="true">${fa(p.pack)}<span>×</span></b>` : '')
+          + `<b class="pc__mult" dir="ltr" aria-hidden="true"><i class="o">${fa(p.pack)}<span>×</span></i><i class="f">${fa(p.pack)}<span>×</span></i></b>` : '')
       + `<div class="pc__media"><div class="pc__thumb"><img src="${HC_IMG[p.img]}" alt="" draggable="false"></div>`
       + (off ? `<span class="pc__off">-${fa(off)} ٪</span>` : '')
       + hcCounter() + `</div>`
