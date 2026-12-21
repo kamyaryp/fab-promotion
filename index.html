@@ -1647,12 +1647,14 @@
      (111.5, 24.5) of the 136 card, as in Figma */
   .pc__ring{
     position:absolute; right:8.5px; top:8.5px; z-index:2; width:32px; height:32px;
-    display:grid; place-items:center; padding-bottom:2px;
     transform:rotate(20deg); pointer-events:none;
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.12));
   }
   .pc__ring svg{ position:absolute; inset:0; width:32px; height:32px; }
-  .pc__ring b{ position:relative; font-size:16px; line-height:36px; font-weight:800; color:#005DE1; }
+  /* placed by its INK, not its line box: hcCentreRings() reads the glyphs'
+     real bounds in this browser and puts their middle on the disc's centre,
+     so it doesn't depend on how the font's line metrics come out */
+  .pc__ring b{ position:absolute; left:0; top:0; font-size:16px; font-weight:800; color:#005DE1; white-space:nowrap; }
   /* style 3 (1098:3954): «N×» on its own — the number ExtraBold 20, the sign
      26 — blue with a 4px white outline and a soft drop, turned 8°. Figma keeps
      its top-right corner at (126.0, 4.9) whatever the number's width. */
@@ -1670,11 +1672,35 @@
      the glyphs; drawn as its own layer behind, the stroke shows only outside. */
   .pc__mult i.o{ position:absolute; inset:0; color:#fff; -webkit-text-stroke:8px #fff; }
   .pc__mult i.f{ position:relative; }
-  /* one pack badge at a time, picked in the tools (default style 1) */
-  .home:not([data-pack="2"]) .pc__ring,
-  .home:not([data-pack="3"]) .pc__mult,
-  .home[data-pack="2"] .pc__rib,
-  .home[data-pack="3"] .pc__rib{ display:none; }
+  /* the same two badges on the cart's 69px shot, at three quarters of the
+     card's size: a 24 disc (1.5px dashed ring, «N×» ExtraBold 12) and the
+     outlined «N×» (15 / 19.5, 6px outline), in the shot's top-right corner */
+  .pk-ring{
+    position:absolute; right:3px; top:3px; z-index:2; width:24px; height:24px;
+    transform:rotate(20deg); pointer-events:none;
+    filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.12));
+  }
+  .pk-ring svg{ position:absolute; inset:0; width:24px; height:24px; }
+  .pk-ring b{ position:absolute; left:0; top:0; font-size:12px; font-weight:800; color:#005DE1; white-space:nowrap; }
+  .pk-mult{
+    position:absolute; right:5px; top:2px; z-index:2;
+    transform:rotate(8deg); transform-origin:100% 0;
+    font-size:15px; line-height:27px; font-weight:800; color:#005DE1; white-space:nowrap;
+    filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.12)); pointer-events:none;
+  }
+  .pk-mult span{ font-size:19.5px; }
+  .pk-mult i{ display:block; font-style:normal; }
+  .pk-mult i.o{ position:absolute; inset:0; color:#fff; -webkit-text-stroke:6px #fff; }
+  .pk-mult i.f{ position:relative; }
+
+  /* one pack badge at a time, picked in the tools (default style 1), on the
+     home's cards and the cart's rows alike */
+  .phone:not([data-pack="2"]) .pc__ring,
+  .phone:not([data-pack="2"]) .pk-ring,
+  .phone:not([data-pack="3"]) .pc__mult,
+  .phone:not([data-pack="3"]) .pk-mult,
+  .phone[data-pack="2"] .pc__rib, .phone[data-pack="3"] .pc__rib,
+  .phone[data-pack="2"] .pack-rib, .phone[data-pack="3"] .pack-rib{ display:none; }
 
   .pc__text{ display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:4px 4px 0; }
   .pc--noBg.pc--off .pc__text{ padding-bottom:4px; }
@@ -2132,8 +2158,12 @@
   /* the ribbon's «×», a cross in the turned text's own frame */
   const RIB_X = '<svg viewBox="0 0 7 7" aria-hidden="true"><path d="M1.4 1.4l4.2 4.2M5.6 1.4 1.4 5.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function thumbOf(it, cls, extra){
+    /* all three pack badges are drawn; the tools' «Pack badge» picks which one
+       shows (#phone[data-pack]), the same choice as on the home's cards */
     const rib = it.pack
-      ? `<span class="pack-rib" aria-hidden="true">${RIB_SVG}<b dir="ltr">${RIB_X}<span>${fa(it.pack)}</span></b></span>` : '';
+      ? `<span class="pack-rib" aria-hidden="true">${RIB_SVG}<b dir="ltr">${RIB_X}<span>${fa(it.pack)}</span></b></span>`
+        + `<span class="pk-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.25" fill="#fff" stroke="#005DE1" stroke-width="1.5" stroke-dasharray="2.25 2.25"/></svg><b dir="ltr">${fa(it.pack)}×</b></span>`
+        + `<b class="pk-mult" dir="ltr" aria-hidden="true"><i class="o">${fa(it.pack)}<span>×</span></i><i class="f">${fa(it.pack)}<span>×</span></i></b>` : '';
     return thumb(it.thumb, cls, rib + (extra || ''));
   }
   /* CartItemRow: `oos` is its outOfStock state — no badge, no struck price,
@@ -3193,8 +3223,34 @@
   }
   const homeEl = document.getElementById('home');
   homeEl.innerHTML = HC_SECTIONS.map((sec, si) => hcSection(sec, si)).join('');
-  homeEl.dataset.pack = '1';
-  document.getElementById('packStyle').addEventListener('change', e => { homeEl.dataset.pack = e.target.value; });
+  const phoneBox = document.getElementById('phone');
+  phoneBox.dataset.pack = '1';
+  /* style 2's «N×»: with line-height = the font's own ascent + descent the
+     baseline sits exactly `ascent` below the box top, so the ink's box is known
+     from measureText and can be centred on the disc (16, 16) */
+  function hcCentreRings(){
+    const g = document.createElement('canvas').getContext('2d');
+    phoneBox.querySelectorAll('.pc__ring b, .pk-ring b').forEach(b => {
+      /* from CSS, not layout: a hidden style's disc has no box to measure */
+      const half = parseFloat(getComputedStyle(b.parentElement).width) / 2 || 16;
+      g.font = `800 ${getComputedStyle(b).fontSize} Digikala`;
+      const m = g.measureText(b.textContent);
+      const fa_ = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
+      if (!(fa_ > 0)) return;
+      const inkY = fa_ - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      const inkX = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+      b.style.lineHeight = (fa_ + fd) + 'px';
+      b.style.top  = (half - inkY).toFixed(2) + 'px';
+      b.style.left = (half - inkX).toFixed(2) + 'px';
+    });
+  }
+  hcCentreRings();
+  if (document.fonts) document.fonts.ready.then(hcCentreRings);
+  /* cart rows are re-rendered (the offer, a replacement, rows from the home),
+     so their discs are centred again whenever the list changes */
+  new MutationObserver(() => requestAnimationFrame(hcCentreRings))
+    .observe(document.querySelector('.items-card'), { childList:true, subtree:true });
+  document.getElementById('packStyle').addEventListener('change', e => { phoneBox.dataset.pack = e.target.value; });
 
   /* the float counter's three looks: add → open → (after a pause) compact */
   const HC_IDLE = 2600, HC_MAX = 99;   /* the cart's own stepper bound */
