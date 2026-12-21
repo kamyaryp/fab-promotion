@@ -1812,9 +1812,8 @@
   .up__head{ flex:1 1 0; min-width:1px; margin:0 0 0 60px; }
   .up__title{ margin:0; font-size:17px; line-height:32px; font-weight:500; text-align:right;
     display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-  /* the pitch: why two, in one breath — the two numbers in black bold */
+  /* the pitch: why two, in one breath — one weight, one colour */
   .up__sub{ margin:4px 0 0; font-size:14px; line-height:22px; color:var(--ds-text-2); }
-  .up__sub b{ font-weight:700; color:#000; white-space:nowrap; }
   .up .up__x{
     position:absolute; left:16px; top:16px; z-index:3; width:44px; height:44px; border-radius:999px;
     display:grid; place-items:center; background:#f5f5f5;
@@ -1844,6 +1843,13 @@
     box-shadow:inset 0 0 0 1px #EFEEEB;
   }
   .up-q .pc__thumb img{ object-fit:contain; }
+  /* the pack badge in full blue with white text, as on the cart's replacement */
+  .up-q .pc__rib svg path{ fill:#005DE1; }
+  .up-q .pc__rib b{ color:#fff; }
+  .up-q .pc__ring circle{ fill:#005DE1; stroke:#fff; }
+  .up-q .pc__ring b{ color:#fff; }
+  .up-q .pc__mult i.o{ color:#005DE1; -webkit-text-stroke-color:#005DE1; }
+  .up-q .pc__mult i.f{ color:#fff; }
 
   /* footer: the chosen total, the savings sweep, the add button */
   .up__foot{ border-top:1px solid #e8e8e8; }
@@ -1857,17 +1863,17 @@
     -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='5' viewBox='0 0 14 5'%3E%3Cpath d='M0 0C1.79986 0 2.7808 0.32172 3.6748 0.577148C4.40766 0.786528 5.22074 1 7 1C8.77926 1 9.59234 0.786528 10.3252 0.577148C11.2192 0.32172 12.2001 0 14 0V4C12.8 4 12.2806 4.17834 11.4248 4.42285C10.4078 4.71344 9.22043 5 7 5C4.77957 5 3.59224 4.71344 2.5752 4.42285C1.71943 4.17834 1.19996 4 0 4V0Z'/%3E%3C/svg%3E") 0 0 / 14px 5px repeat-x; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='5' viewBox='0 0 14 5'%3E%3Cpath d='M0 0C1.79986 0 2.7808 0.32172 3.6748 0.577148C4.40766 0.786528 5.22074 1 7 1C8.77926 1 9.59234 0.786528 10.3252 0.577148C11.2192 0.32172 12.2001 0 14 0V4C12.8 4 12.2806 4.17834 11.4248 4.42285C10.4078 4.71344 9.22043 5 7 5C4.77957 5 3.59224 4.71344 2.5752 4.42285C1.71943 4.17834 1.19996 4 0 4V0Z'/%3E%3C/svg%3E") 0 0 / 14px 5px repeat-x; }
   .up__fab{ padding:16px 16px 24px; }
   .up .up__cart{
-    width:100%; height:52px; border-radius:999px; background:#ed1944; color:#fff;
+    width:100%; height:52px; border-radius:999px; background:#005DE1; color:#fff;
     display:flex; align-items:center; justify-content:center;
     font-size:15px; line-height:24px; font-weight:500;
     transition:transform .14s ease-out, background-color .2s;
   }
   .up .up__cart:active{ transform:scale(.97); }
-  @media (hover:hover) and (pointer:fine){ .up .up__cart:hover{ background:#d6143c; } }
+  @media (hover:hover) and (pointer:fine){ .up .up__cart:hover{ background:#004BB8; } }
 
   /* savings: a green light passes right → left; each letter swells and glows,
      then stays green, and sparkles leave where the light leaves the text */
-  .up-pf{ --step:34ms; --pc:#007f46; position:relative; display:block; height:24px; min-width:1px;
+  .up-pf{ --step:34ms; --pc:#005DE1; position:relative; display:block; height:24px; min-width:1px;
     font-size:15px; line-height:24px; font-weight:700; white-space:nowrap; }
   .up-pf__base{ color:transparent; }
   .up-pf__sl{
@@ -1878,7 +1884,7 @@
   }
   @keyframes up-pass{
     0%  { transform:scale(1); color:#000; text-shadow:0 0 0 #3ee88d00; }
-    28% { transform:scale(1.28); color:#29d377; text-shadow:0 0 7px #3ee88d99; }
+    28% { transform:scale(1.28); color:#4D8DFF; text-shadow:0 0 7px #4D8DFF99; }
     100%{ transform:none; color:var(--pc); text-shadow:none; }
   }
   .up-pf__fx{ position:absolute; left:0; top:12px; width:0; height:0; pointer-events:none; }
@@ -3413,8 +3419,8 @@
       <section class="up__sheet" role="dialog" aria-modal="true" aria-labelledby="upTitle" tabindex="-1">
         <header class="up__nav">
           <div class="up__head">
-            <h1 class="up__title" id="upTitle">کنسرو تن ماهی در روغن شیلتون</h1>
-            <p class="up__sub">به‌جای یکی، دوتا بردار و <b>${fa(UPP.was - UPP.price)} تومان</b> سود کن؛ هر قوطی <b>${fa((UPP.was - UPP.price) / UPP.pack)} تومان</b> ارزون‌تر درمیاد!</p>
+            <h1 class="up__title" id="upTitle">هرچی بیشتر، ارزون‌تر!</h1>
+            <p class="up__sub">دوتا بردار، ${fa(UPP.was - UPP.price)} تومان سود کن.</p>
           </div>
           <button class="up__x" type="button" data-up="close" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M13.4101 12.0063L17.7001 7.71626C18.0901 7.32626 18.0901 6.69626 17.7001 6.30626C17.3101 5.91626 16.6801 5.91626 16.2901 6.30626L12.0001 10.5963L7.71006 6.29628C7.32006 5.90628 6.68006 5.90628 6.29006 6.29628C5.90006 6.68628 5.90006 7.32628 6.29006 7.71628L10.5801 12.0063L6.29006 16.2963C5.90006 16.6863 5.90006 17.3163 6.29006 17.7063C6.49006 17.9063 6.74006 17.9963 7.00006 17.9963C7.26006 17.9963 7.51006 17.8963 7.71006 17.7063L12.0001 13.4163L16.2901 17.7063C16.4901 17.9063 16.7401 17.9963 17.0001 17.9963C17.2601 17.9963 17.5101 17.8963 17.7101 17.7063C18.1001 17.3163 18.1001 16.6863 17.7101 16.2963L13.4201 12.0063H13.4101Z"/></svg></button>
         </header>
@@ -3520,10 +3526,10 @@
   let upCard = null, upSel = 2;
   /* jet-home's sparkles (kind, size, x, y, spin, colour, drift x, drift y, delay) */
   const UP_FX = [
-    ['s',14,-30,15,40,'#5fdc95',-4,4,0], ['s',8,-14,-17,-30,'#13a457',-2,-5,30], ['d',7,-4,-21,0,'#c3f23c',1,-6,20],
-    ['d',5,-40,-6,0,'#9be7bf',-5,-3,60], ['s',10,-46,10,25,'#b8f0cf',-6,5,40], ['d',4,-22,24,0,'#13a457',-2,5,10],
-    ['s',6,-50,-17,-20,'#13a457',-5,-4,80], ['d',6,-2,22,0,'#c3f23c',0,6,50], ['d',3,-33,-24,0,'#5fdc95',-3,-6,90],
-    ['s',11,-8,-28,15,'#d4f7a8',1,-7,70],
+    ['s',14,-30,15,40,'#4D8DFF',-4,4,0], ['s',8,-14,-17,-30,'#005DE1',-2,-5,30], ['d',7,-4,-21,0,'#c3f23c',1,-6,20],
+    ['d',5,-40,-6,0,'#9EC2FF',-5,-3,60], ['s',10,-46,10,25,'#B8D2FF',-6,5,40], ['d',4,-22,24,0,'#005DE1',-2,5,10],
+    ['s',6,-50,-17,-20,'#005DE1',-5,-4,80], ['d',6,-2,22,0,'#c3f23c',0,6,50], ['d',3,-33,-24,0,'#4D8DFF',-3,-6,90],
+    ['s',11,-8,-28,15,'#D4E4FF',1,-7,70],
   ];
   const UP_STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 0C10.9 5.4 14.6 9.1 20 10 14.6 10.9 10.9 14.6 10 20 9.1 14.6 5.4 10.9 0 10 5.4 9.1 9.1 5.4 10 0Z"/></svg>';
   /* the savings line: never split (the letters keep their joins) — each letter
