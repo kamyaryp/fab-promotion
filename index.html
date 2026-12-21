@@ -1834,13 +1834,14 @@
 
   /* cards: the carousel's white card; selected = a 2px black ring and a soft
      lift. On the white sheet the shots keep the faint grey ground and edge. */
-  .up-q{ user-select:none; -webkit-user-select:none; }
+  .up-q{ border-radius:28px; user-select:none; -webkit-user-select:none; }
   /* the selection is one ring that travels between the cards: on opening it
      sits on the can that was tapped, then slides over to the 2-pack */
   .up__track{ position:relative; }
   .up__ring{
     position:absolute; left:0; top:0; z-index:3; pointer-events:none;
-    border-radius:24px; box-shadow:inset 0 0 0 2px #000, 0 4px 12px #00000014;
+    /* concentric with the shot: its 24 + the card's 4px padding */
+    border-radius:28px; box-shadow:inset 0 0 0 2px #000, 0 4px 12px #00000014;
     transform-origin:50% 50%;
   }
   .up .up-q__hit{ position:absolute; inset:0; z-index:4; border-radius:inherit; }
