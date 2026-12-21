@@ -485,6 +485,10 @@
     transition: opacity .5s ease;
   }
   .swap.open::before{ opacity:1; }
+  /* On the blue the price highlight's pale lime, fading to nothing, all but
+     vanished. Here it starts a step deeper on the same lime ramp (Lime/300 and
+     darker) and keeps a fifth of itself at the far end instead of fading out. */
+  .swap.open{ --ds-price-hl: linear-gradient(90deg, #B4E000 0%, #CAF200 55%, rgba(202,242,0,.22) 100%); }
   .swap > *{ position:relative; z-index:1; }
 
   /* the torn edges: a white scallop laid over the tinted ground */
@@ -597,7 +601,7 @@
   /* the offer is a step shorter than a basket row: title, 8 (CartItemRow's own
      gap), then the price lines — not pushed apart to fill 80px, so the
      title stays with the saving it describes */
-  .item--alt .item-body{ height:auto; justify-content:flex-start; gap:8px; }
+  .item--alt .item-body{ height:auto; min-height:0; justify-content:flex-start; gap:8px; }
   .alt-info{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
   .alt-save{
     margin:0; height:16px;
