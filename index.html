@@ -2399,6 +2399,9 @@
     if (next === cur) return;              // already at a bound — nothing moved
     step.dataset.qty = next;
     rollDigits(step.querySelector('.qty'), fa(cur), fa(next), Math.sign(next - cur));
+    /* a row that came from the home's carousels keeps its card's counter in step */
+    const homeId = step.closest('.item').dataset.home;
+    if (homeId && window.hcFromCart) window.hcFromCart(homeId, next);
     pushBasket();
   });
 
@@ -3115,12 +3118,12 @@
       + `<button class="ctr__hit ctr__hit--plus" type="button" aria-label="افزودن به سبد"></button>`
       + `</div></div>`;
   }
-  function hcCard(p, white){
+  function hcCard(p, white, id){
     const off = p.was ? (p.off || offPct(p)) : 0;
     const price = p.was
       ? `<div class="price has-was"><span class="price-main">${money(p.price)}</span><span class="price-was">${fa(p.was)}</span></div>`
       : `<div class="price"><span class="price-main">${money(p.price)}</span></div>`;
-    return `<article class="pc ${white ? 'pc--white' : 'pc--noBg'}${off ? ' pc--off' : ''}">`
+    return `<article class="pc ${white ? 'pc--white' : 'pc--noBg'}${off ? ' pc--off' : ''}" data-id="${id}">`
       + (p.pack ? `<span class="pc__rib" aria-hidden="true">${HC_RIB}<b dir="rtl">پک ${fa(p.pack)} تایی</b></span>` : '')
       + `<div class="pc__media"><div class="pc__thumb"><img src="${HC_IMG[p.img]}" alt="" draggable="false"></div>`
       + (off ? `<span class="pc__off">-${fa(off)} ٪</span>` : '')
@@ -3128,20 +3131,20 @@
       + `<div class="pc__text"><div><p class="pc__title">${p.title}</p>${p.sup ? `<p class="pc__sup">${p.sup}</p>` : ''}</div>${price}</div>`
       + `</article>`;
   }
-  function hcSection(sec){
+  function hcSection(sec, si){
     const head = `<div class="sh"><div class="sh__text"><h2 class="sh__row"><span class="sh__title">${sec.title}</span><span class="sh__arrow">${HC_CHEV}</span></h2>`
       + (sec.desc ? `<p class="sh__desc">${sec.desc}</p>` : '') + `</div></div>`;
-    const cards = `<div class="hc__scroller"><div class="hc__track">${sec.products.map(p => hcCard(p, sec.promo)).join('')}</div></div>`;
+    const cards = `<div class="hc__scroller"><div class="hc__track">${sec.products.map((p, pi) => hcCard(p, sec.promo, si + '-' + pi)).join('')}</div></div>`;
     if (!sec.promo) return `<section class="hc hc--default" aria-label="${sec.title}">${head}${cards}</section>`;
     return `<section class="hc hc--promo" aria-label="${sec.title}">${hcWave('top')}`
       + `<div class="hc__content"><img class="hc__visual" src="${HC_IMG.visual}" alt="">${head}${cards}</div>`
       + `${hcWave('bottom')}</section>`;
   }
   const homeEl = document.getElementById('home');
-  homeEl.innerHTML = HC_SECTIONS.map(hcSection).join('');
+  homeEl.innerHTML = HC_SECTIONS.map((sec, si) => hcSection(sec, si)).join('');
 
   /* the float counter's three looks: add → open → (after a pause) compact */
-  const HC_IDLE = 2600, HC_MAX = 9;
+  const HC_IDLE = 2600, HC_MAX = 99;   /* the cart's own stepper bound */
   function ctrSet(c, q, dir){
     c._q = q;
     clearTimeout(c._t);
@@ -3153,13 +3156,53 @@
     c.querySelector('.ctr__hit--plus').setAttribute('aria-label', q ? 'افزایش تعداد' : 'افزودن به سبد');
     if (q > 0) c._t = setTimeout(() => c.classList.add('compact'), HC_IDLE);
   }
+  /* A card with a count is a real line in the basket: a CartItemRow at the end
+     of the list, built like the others (a pack wears the ×N ribbon and is named
+     «پک N تایی …»). The FAB's total is summed off the rows (basketTotal), so the
+     bar follows for free. At 0 the row and its divider go. */
+  const hcProduct = id => { const [si, pi] = id.split('-').map(Number); return HC_SECTIONS[si].products[pi]; };
+  function hcRow(id, q, dir){
+    const list = document.getElementById('itemsB');
+    const row = list.querySelector(`.item[data-home="${id}"]`);
+    if (!q){
+      if (!row) return;
+      const sep = row.previousElementSibling;
+      if (sep && sep.classList.contains('item-sep')) sep.remove();
+      row.remove();
+      return;
+    }
+    if (row){
+      const st = row.querySelector('.stepper'), cur = +st.dataset.qty;
+      if (cur === q) return;
+      st.dataset.qty = q;
+      rollDigits(st.querySelector('.qty'), fa(cur), fa(q), dir ? Math.sign(q - cur) : 0);
+      return;
+    }
+    const p = hcProduct(id);
+    if (p._thumb == null){ PHOTOS.push(HC_IMG[p.img]); p._thumb = PHOTOS.length - 1; }
+    const it = {
+      name: p.pack ? `پک ${fa(p.pack)} تایی ${p.title}` : (p.sup ? `${p.title} - ${p.sup}` : p.title),
+      price: p.price, was: p.was, qty: q, thumb: p._thumb, pack: p.pack,
+    };
+    list.insertAdjacentHTML('beforeend',
+      (list.children.length ? '<div class="item-sep"></div>' : '')
+      + `<div class="item" data-price="${p.price}" data-home="${id}">${itemHTML(it)}</div>`);
+    sequenceRows();          /* the new row joins the cart's entrance, last */
+  }
+  window.hcFromCart = (id, q) => {
+    const c = homeEl.querySelector(`.pc[data-id="${id}"] .ctr`);
+    if (c) ctrSet(c, q, 1);
+  };
   homeEl.addEventListener('click', e => {
     const hit = e.target.closest('.ctr__hit'); if (!hit) return;
     const c = hit.closest('.ctr'), q = c._q || 0;
     if (hit.classList.contains('ctr__hit--plus')){
-      if (c.classList.contains('compact')) ctrSet(c, q, 0);
-      else ctrSet(c, Math.min(q + 1, HC_MAX), q > 0 ? 1 : 0);
+      if (c.classList.contains('compact')){ ctrSet(c, q, 0); return; }
+      if (q >= HC_MAX) return;
+      ctrSet(c, q + 1, q > 0 ? 1 : 0);
     } else ctrSet(c, Math.max(q - 1, 0), 1);
+    hcRow(c.closest('.pc').dataset.id, c._q, 1);
+    pushBasket();
   });
 
   /* mouse drag on the rows (touch and trackpads scroll them natively);
