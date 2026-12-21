@@ -1196,6 +1196,13 @@
     .fab.wave-on .wave-text .ch{ animation:none; }
   }
 
+  /* ---- the pack's announcement: the promo message, in the bundle's blue ----
+     Played once a «پک دوتایی» is added from the upsell sheet. Same card, same
+     wave and burst; the card's soft cream turns a soft blue of the same
+     lightness, and the crest, tag and burst take the bundle's blue. */
+  .fab.pack:not(.cart)::before{ background:linear-gradient(180deg, #E9F0FC 0%, #DDE8FB 100%); }
+  .fab.pack .wave-text{ --wave-accent:#005DE1; }
+
   /* ---------------- tag + sparkle burst (promo only) ---------------- */
   .tag-wrap{ position:relative; flex:none; width:22.5px; height:22.5px; }
   .tag-wrap.hide{ display:none; }
@@ -2844,9 +2851,13 @@
     [-14, -4,  3,  35,  28, DOT (A,.8)         ],
     [ 15,-21,  4,  50, -36, DOT (COOL_PALE,.9) ],
   ];
-  function buildSparkles(){
+  /* the pack's burst: the same flight, in the bundle's blues */
+  const SPARKS_PACK = SPARKS.map(r => r.slice(0, 5).concat([r[5]
+    .replace(/#ED1944/g, '#005DE1').replace(/#F57E96/g, '#4D8DFF').replace(/#FAC0CC/g, '#A9C8FF')
+    .replace(/#A9B6E8/g, '#7FA8F0').replace(/#C9D2F2/g, '#C9DAFF')]));
+  function buildSparkles(list = SPARKS){
     sparkles.textContent = '';
-    for (const [x,y,size,delay,rot,svg] of SPARKS){
+    for (const [x,y,size,delay,rot,svg] of list){
       const i = document.createElement('i');
       // no left/top offset on purpose — they all start at the tag centre
       i.style.width = size+'px'; i.style.height = size+'px';
@@ -2959,6 +2970,33 @@
     runWaveText(PROMO_TEXT);
     holdTimer = setTimeout(() => {
       fab.classList.remove('promo-on','wave-on','open');
+    }, HOLD_MS);
+  }
+
+  /* The pack's announcement (see .fab.pack): the promo's own run, retinted,
+     and only on the FAB's plain state — never over the cart, the progress row
+     or a completion, which own the same row. The tint leaves only once the
+     card has closed. */
+  let packTimer;
+  function playPack(text){
+    if (state.cart || state.prog || state.done) return;
+    clearTimeout(holdTimer); clearTimeout(pending); clearTimeout(packTimer);
+    fab.classList.remove('promo-on','wave-on');
+    fab.classList.add('pack');
+    showRow('wave');
+    tagWrap.classList.remove('hide');
+    waveIcon.innerHTML = '';
+    tagBadge.innerHTML = '';
+    void fab.offsetWidth;
+    /* the tag in the bundle's blue, its hole stays the light grey */
+    tagBadge.innerHTML = TAG_SVG.replace(/1000ms/g, Math.round(BASE.TAG_SWING_MS * TIME_SCALE)+'ms')
+      .replace(/#ed1944/gi, '#005DE1').replace(/#fd5c68/gi, '#4D8DFF');
+    buildSparkles(SPARKS_PACK);
+    fab.classList.add('open','promo-on');
+    runWaveText(text);
+    holdTimer = setTimeout(() => {
+      fab.classList.remove('promo-on','wave-on','open');
+      packTimer = setTimeout(() => fab.classList.remove('pack'), 600);
     }, HOLD_MS);
   }
 
@@ -3101,9 +3139,9 @@
   }
 
   function apply(opts){
-    clearTimeout(pending); clearTimeout(holdTimer); clearTimeout(seqTimer); clearTimeout(blkTimer);
+    clearTimeout(pending); clearTimeout(holdTimer); clearTimeout(seqTimer); clearTimeout(blkTimer); clearTimeout(packTimer);
     state.done = false;
-    fab.classList.remove('done','promo-on','wave-on');
+    fab.classList.remove('done','promo-on','wave-on','pack');
     fab.classList.toggle('prog', state.prog);
 
     if (state.cart){
@@ -3541,6 +3579,9 @@
       if (k === 'pack'){
         const st = document.querySelector('#itemsB .item[data-home="up"] .stepper');
         hcRow('up', Math.min((st ? +st.dataset.qty : 0) + 1, HC_MAX), 1);
+        pushBasket();
+        playPack(`با پک دوتایی ${fa(UPP.was - UPP.price)} تومان سود کردی!`);
+        return;
       } else {
         ctrSet(c, 1, 0);
         hcRow(c.closest('.pc').dataset.id, 1, 1);
