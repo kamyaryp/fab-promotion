@@ -1522,6 +1522,13 @@
     transition:opacity .2s ease, border-color .2s ease;
   }
   .num i{ font-style:normal; color:#8b8798; }
+  .num select{
+    -webkit-appearance:none; appearance:none; margin:0; border:none; cursor:pointer;
+    background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23cfcbd8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center / 10px 6px no-repeat;
+    padding:2px 16px 2px 2px; color:#fff; font-family:inherit; font-size:13px;
+  }
+  .num select:focus{ outline:none; }
+  .num select option{ color:#000; }
   .num input{
     width:46px; background:transparent; border:none; color:#fff;
     font-family:inherit; font-size:13px; text-align:center; padding:2px 0;
@@ -1635,6 +1642,35 @@
     transform:translate(-50%,-50%) rotate(45deg);
     font-size:11px; line-height:20px; font-weight:700; color:#0D296E; white-space:nowrap;
   }
+  /* style 2 (1105:1975): a 32 white disc, a 2px dashed (3/3) blue ring inside
+     its edge, «N×» ExtraBold 16 in blue, turned 20°; its centre sits at
+     (111.5, 24.5) of the 136 card, as in Figma */
+  .pc__ring{
+    position:absolute; right:8.5px; top:8.5px; z-index:2; width:32px; height:32px;
+    display:grid; place-items:center; padding-bottom:2px;
+    transform:rotate(20deg); pointer-events:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.12));
+  }
+  .pc__ring svg{ position:absolute; inset:0; width:32px; height:32px; }
+  .pc__ring b{ position:relative; font-size:16px; line-height:36px; font-weight:800; color:#005DE1; }
+  /* style 3 (1098:3954): «N×» on its own — the number ExtraBold 20, the sign
+     26 — blue with a 4px white outline and a soft drop, turned 8°. Figma keeps
+     its top-right corner at (126.0, 4.9) whatever the number's width. */
+  .pc__mult{
+    position:absolute; right:10px; top:4.9px; z-index:2;
+    transform:rotate(8deg); transform-origin:100% 0;
+    font-size:20px; line-height:36px; font-weight:800; color:#005DE1; white-space:nowrap;
+    -webkit-text-stroke:8px #fff; paint-order:stroke fill;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.12));
+    pointer-events:none;
+  }
+  .pc__mult span{ font-size:26px; }
+  /* one pack badge at a time, picked in the tools (default style 1) */
+  .home:not([data-pack="2"]) .pc__ring,
+  .home:not([data-pack="3"]) .pc__mult,
+  .home[data-pack="2"] .pc__rib,
+  .home[data-pack="3"] .pc__rib{ display:none; }
+
   .pc__text{ display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:4px 4px 0; }
   .pc--noBg.pc--off .pc__text{ padding-bottom:4px; }
   .pc--white .pc__text{ padding:4px 8px 0; flex:1 1 auto; }
@@ -1881,6 +1917,14 @@
     <div class="tools-row">
       <button class="replay-btn" id="replay">↻ Replay</button>
       <label class="num" id="numPct"><span>Fill</span><input type="number" min="0" max="100" step="1" value="65"><i>%</i></label>
+    </div>
+    <!-- the home's «پک‌های به‌صرفه» badge -->
+    <div class="tools-row">
+      <label class="num"><span>Pack badge</span><select id="packStyle">
+        <option value="1" selected>Style 1 · ribbon</option>
+        <option value="2">Style 2 · dashed circle</option>
+        <option value="3">Style 3 · N×</option>
+      </select></label>
     </div>
   </div>
 
@@ -3124,7 +3168,9 @@
       ? `<div class="price has-was"><span class="price-main">${money(p.price)}</span><span class="price-was">${fa(p.was)}</span></div>`
       : `<div class="price"><span class="price-main">${money(p.price)}</span></div>`;
     return `<article class="pc ${white ? 'pc--white' : 'pc--noBg'}${off ? ' pc--off' : ''}" data-id="${id}">`
-      + (p.pack ? `<span class="pc__rib" aria-hidden="true">${HC_RIB}<b dir="rtl">پک ${fa(p.pack)} تایی</b></span>` : '')
+      + (p.pack ? `<span class="pc__rib" aria-hidden="true">${HC_RIB}<b dir="rtl">پک ${fa(p.pack)} تایی</b></span>`
+          + `<span class="pc__ring" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#fff" stroke="#005DE1" stroke-width="2" stroke-dasharray="3 3"/></svg><b dir="ltr">${fa(p.pack)}×</b></span>`
+          + `<b class="pc__mult" dir="ltr" aria-hidden="true">${fa(p.pack)}<span>×</span></b>` : '')
       + `<div class="pc__media"><div class="pc__thumb"><img src="${HC_IMG[p.img]}" alt="" draggable="false"></div>`
       + (off ? `<span class="pc__off">-${fa(off)} ٪</span>` : '')
       + hcCounter() + `</div>`
@@ -3142,6 +3188,8 @@
   }
   const homeEl = document.getElementById('home');
   homeEl.innerHTML = HC_SECTIONS.map((sec, si) => hcSection(sec, si)).join('');
+  homeEl.dataset.pack = '1';
+  document.getElementById('packStyle').addEventListener('change', e => { homeEl.dataset.pack = e.target.value; });
 
   /* the float counter's three looks: add → open → (after a pause) compact */
   const HC_IDLE = 2600, HC_MAX = 99;   /* the cart's own stepper bound */
