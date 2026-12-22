@@ -1740,6 +1740,9 @@
   }
   .pc__title{ color:#000; }
   .pc__sup{ color:#999; -webkit-line-clamp:1; }
+  /* a row without weights: every title keeps its two lines, so the prices sit
+     on one line across the row and the row is only as tall as its cards */
+  .hc--bare .pc__title{ min-height:40px; }
   .pc .price{ align-items:flex-start; }
 
   /* Counter / float (jet-home Counter): «+» → [− n +] → after a pause the red
@@ -3372,12 +3375,12 @@
   const offPct = p => Math.round((1 - p.price / p.was) * 100);
 
   const HC_SECTIONS = [
-    { title:'خواربار', products:[
-      { img:'shilton', title:'کنسرو تن ماهی در روغن شیلتون', sup:'۱۲۰ گرم', price:300000, up:'up' },
+    { title:'خواربار', bare:true, products:[
+      { img:'shilton', title:'کنسرو تن ماهی در روغن شیلتون', price:300000, up:'up' },
       { img:'chips-mazmaz', title:'چیپس نمکی مزمز', price:58000 },
-      { img:'kharbar-18', title:'ماکارونی پیچی تک ماکارون', sup:'۵۰۰ گرم', price:47500, was:56000, off:15 },
-      { img:'kharbar-19', title:'روغن مایع سرخ کردنی لادن', sup:'۸۱۰ گرم', price:129000 },
-      { img:'kharbar-20', title:'ماکارونی فرمی تک ماکارون', sup:'۵۰۰ گرم', price:47500, was:56000, off:15 } ] },
+      { img:'kharbar-18', title:'ماکارونی پیچی تک ماکارون', price:47500, was:56000, off:15 },
+      { img:'kharbar-19', title:'روغن مایع سرخ کردنی لادن', price:129000 },
+      { img:'kharbar-20', title:'ماکارونی فرمی تک ماکارون', price:47500, was:56000, off:15 } ] },
     { promo:true, title:'پک‌های به‌صرفه', desc:'هرچی بیشتر، ارزون‌تر', products:[
       { img:'miva',   title:'آب معدنی میوا 500 میلی لیتری', pack:6, price:97500,  was:150000, off:35 },
       { img:'fibora', title:'کراکر هفت‌غله فیبورا 35 گرمی', pack:3, price:64800,  was:135000, off:52 },
@@ -3430,7 +3433,7 @@
     const head = `<div class="sh"><div class="sh__text"><h2 class="sh__row"><span class="sh__title">${sec.title}</span><span class="sh__arrow">${HC_CHEV}</span></h2>`
       + (sec.desc ? `<p class="sh__desc">${sec.desc}</p>` : '') + `</div></div>`;
     const cards = `<div class="hc__scroller"><div class="hc__track">${sec.products.map((p, pi) => hcCard(p, sec.promo, si + '-' + pi)).join('')}</div></div>`;
-    if (!sec.promo) return `<section class="hc hc--default" aria-label="${sec.title}">${head}${cards}</section>`;
+    if (!sec.promo) return `<section class="hc hc--default${sec.bare ? ' hc--bare' : ''}" aria-label="${sec.title}">${head}${cards}</section>`;
     return `<section class="hc hc--promo" aria-label="${sec.title}">${hcWave('top')}`
       + `<div class="hc__content"><img class="hc__visual" src="${HC_IMG.visual}" alt="">${head}${cards}</div>`
       + `${hcWave('bottom')}</section>`;
