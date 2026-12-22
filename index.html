@@ -3543,18 +3543,22 @@
       { transform:'translateX(-160%) skewX(-16deg)', opacity:0 },
     ], { duration:1150, delay:330, easing:'cubic-bezier(.4,0,.2,1)' });
   }
-  /* «Coin flip» (the tools' switch): instead of spinning, the seal flips over
-     on its vertical axis to its back («پک / به‌صرفه»), rising a little as it
-     turns, holds there so it can be read while a shimmer crosses it, then
-     flips on round to its front. Same turn-taking. */
-  const COIN_FLIP = 750,       /* each half turn */
-        COIN_HOLD = 1500,      /* the back, held */
+  /* «Coin flip» (the tools' switch): one seal at a time flips over on its
+     vertical axis to its back («پک / به‌صرفه»), glances there, and flips on
+     round to its front; only when it has landed does the next one go, and after
+     the last the first again. The number is the focus: the back is only a
+     glance, the front rests between turns, and the shimmer crosses the «×N»
+     just as it lands back. */
+  const COIN_FLIP = 650,       /* each half turn */
+        COIN_HOLD = 420,       /* the back: a glance */
         COIN_ALL = COIN_FLIP * 2 + COIN_HOLD,
-        COIN_NEXT = 1100;
+        COIN_GAP = 380,        /* after a seal lands, before the next */
+        COIN_REST = 1100;      /* after the last, before the first again */
   let sealMode = 'spin';
   function coinTurn(r){
-    const coin = r.querySelector('.pc__coin'), lift = r.querySelector('.pc__lift'), band = r.querySelector('.pc__back .pc__shim i');
-    const a = COIN_FLIP / COIN_ALL, E = 'cubic-bezier(.55,0,.25,1)', S = 'cubic-bezier(.4,0,.6,1)';
+    const coin = r.querySelector('.pc__coin'), lift = r.querySelector('.pc__lift'),
+          band = r.querySelector('.pc__face:not(.pc__back) .pc__shim i');
+    const a = COIN_FLIP / COIN_ALL, E = 'cubic-bezier(.5,0,.2,1)', S = 'cubic-bezier(.4,0,.6,1)';
     coin.animate([
       { transform:'rotateY(0deg)', easing:E },
       { transform:'rotateY(180deg)', offset:a },
@@ -3563,10 +3567,10 @@
     ], { duration:COIN_ALL });
     lift.animate([
       { transform:'scale(1)', easing:S },
-      { transform:'scale(1.14)', offset:a / 2, easing:S },
-      { transform:'scale(1)', offset:a },
-      { transform:'scale(1)', offset:1 - a, easing:S },
-      { transform:'scale(1.14)', offset:1 - a / 2, easing:S },
+      { transform:'scale(1.12)', offset:a / 2, easing:S },
+      { transform:'scale(1.02)', offset:a },
+      { transform:'scale(1.02)', offset:1 - a, easing:S },
+      { transform:'scale(1.12)', offset:1 - a / 2, easing:S },
       { transform:'scale(1)' },
     ], { duration:COIN_ALL });
     band.animate([
@@ -3574,7 +3578,7 @@
       { transform:'translateX(120%) skewX(-16deg)', opacity:1, offset:.3 },
       { transform:'translateX(-20%) skewX(-16deg)', opacity:1, offset:.7 },
       { transform:'translateX(-160%) skewX(-16deg)', opacity:0 },
-    ], { duration:1100, delay:COIN_FLIP + 120, easing:'cubic-bezier(.4,0,.2,1)' });
+    ], { duration:900, delay:COIN_ALL - 260, easing:'cubic-bezier(.4,0,.2,1)' });
   }
   const swCoin = document.getElementById('swCoin');
   swCoin.querySelector('input').addEventListener('change', e => {
@@ -3598,7 +3602,7 @@
     const more = list.some(r => next.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING);
     if (!more) sealLast = null;
     const coin = sealMode === 'coin';
-    setTimeout(sealLoop, more ? (coin ? COIN_NEXT : SEAL_NEXT) : (coin ? COIN_ALL : SEAL_SPIN) + SEAL_REST);
+    setTimeout(sealLoop, coin ? COIN_ALL + (more ? COIN_GAP : COIN_REST) : more ? SEAL_NEXT : SEAL_SPIN + SEAL_REST);
   })();
 
   /* the float counter's three looks: add → open → (after a pause) compact */
