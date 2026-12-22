@@ -1666,7 +1666,7 @@
   .pc__back svg{ display:block; width:100%; height:100%; }
   .pk-ring .pc__seal, .pc__seal{ position:absolute; inset:0; display:block; will-change:transform; }
   /* overflow: the morph's far shape reaches radius 16 sideways too, past the 31 px box */
-  .phone[data-seal="liquid"] .pc__shim{ inset:3px; }   /* inside the drop's closest edge */
+  .phone[data-seal="liquid"] .pc__shim{ inset:3.2px; }   /* inside the drop's closest edge */
   .pk-ring .pc__seal svg, .pc__seal svg{ display:block; width:100%; height:100%; overflow:visible; }
   /* the shimmer: a soft white band crossing the seal right → left while it
      turns, clipped just inside the scallops so it never shows past them */
@@ -3603,10 +3603,10 @@
   /* «Liquid» (the tools' third switch): no turns and no round. Every seal in
      view is a soft drop of blue liquid that never quite settles: its edge
      wanders slowly and at random, each seal on its own, while «×N» stays still.
-     The edge is a circle plus five quick waves (3–7 per turn round the edge),
+     The edge is a circle plus five quick waves (1–5 per turn round the edge),
      each drifting at its own pace with its own wobble, so the motion never
      repeats in an obvious way. Their sizes add up to at most LQ_AMP, so the
-     edge never comes closer to the centre than LQ_R − LQ_AMP = 13 px — the
+     edge never comes closer to the centre than LQ_R − LQ_AMP = 12.8 px — the
      «×N» (about 17 × 12 px, 10.4 px from the centre to a corner) always sits
      inside the blue with room to spare. Now and then, on its own clock, a
      faint light drifts across. In the pack sheet only the chosen card's seal
@@ -3646,13 +3646,15 @@
     }
     return (morphR = { base, odd, even });
   }
-  const LQ_R = 15.2,           /* the drop's mean radius */
-        LQ_AMP = 2.2,          /* the waves' sizes, added up: the most the edge can move */
+  const LQ_R = 15.4,           /* the drop's mean radius */
+        LQ_AMP = 2.6,          /* the waves' sizes, added up: the most the edge can move */
         LQ_EASE = 700;         /* seal ⇄ drop, on switching and in the sheet */
-  /* waves: how many per turn, share of LQ_AMP, drift (rad/s). More, shorter
-     waves give the drop more corners; faster drift and wobble make it runnier */
+  /* waves: how many per turn, share of LQ_AMP, drift (rad/s). Mostly long,
+     round waves (1–3) so it reads as a drop, not a polygon — the one-per-turn
+     wave leans it like a drop pulled to one side — with a little of 4 and 5 for
+     its softer corners; quick drift and wobble keep it lively and runny */
   const LQ_W = [
-    { k:3, a:.27, w:1.0 }, { k:4, a:.23, w:-1.25 }, { k:5, a:.2, w:1.5 }, { k:6, a:.17, w:-1.8 }, { k:7, a:.13, w:2.1 },
+    { k:1, a:.12, w:.8 }, { k:2, a:.34, w:1.3 }, { k:3, a:.26, w:-1.6 }, { k:4, a:.17, w:1.9 }, { k:5, a:.11, w:-2.2 },
   ];
   const lqSeal = () => { const R = morphInit(); return R.base.map((v, i) => v + R.odd[i] + R.even[i]); };
   let lqSealR = null, lqRaf = 0;
@@ -3660,7 +3662,7 @@
     if (!r._lq){
       const rnd = () => Math.random();
       r._lq = { e:0, t0:performance.now() - rnd() * 60000, shim:performance.now() + 1500 + rnd() * 5000,
-        w:LQ_W.map(q => ({ ...q, p:rnd() * 6.283, m:.5 + rnd() * .5, mf:.6 + rnd() * .6, mp:rnd() * 6.283, af:.5 + rnd() * .6, ap:rnd() * 6.283 })) };
+        w:LQ_W.map(q => ({ ...q, p:rnd() * 6.283, m:.6 + rnd() * .6, mf:.7 + rnd() * .6, mp:rnd() * 6.283, af:.6 + rnd() * .6, ap:rnd() * 6.283 })) };
     }
     return r._lq;
   }
