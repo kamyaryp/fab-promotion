@@ -1879,8 +1879,6 @@
   /* the pack badge in full blue with white text, as on the cart's replacement */
   /* clipped to the shot's 24px corner, so the solid ribbon stays inside the card */
   .up-q .pc__rib{ top:4px; right:4px; border-top-right-radius:24px; overflow:hidden; }
-  /* the seal keeps the home's 12 px from the shot's corner; the shot sits 4 px in */
-  .up-q .pc__ring{ top:16px; right:16px; }
   .up-q .pc__rib svg path{ fill:#005DE1; }
   .up-q .pc__rib b{ color:#fff; }
   .up-q .pc__mult i.o{ color:#005DE1; -webkit-text-stroke-color:#005DE1; }
@@ -3611,8 +3609,8 @@
      edge never comes closer to the centre than LQ_R − LQ_AMP = 12.8 px — the
      «×N» (about 17 × 12 px, 10.4 px from the centre to a corner) always sits
      inside the blue with room to spare. Now and then, on its own clock, a
-     faint light drifts across. In the pack sheet only the chosen card's seal
-     is liquid; the others ease back to the plain seal. */
+     faint light drifts across. Every seal follows the mode, the pack sheet's
+     included: two kinds of seal are never on show at once. */
   let morphR = null;
   const MORPH_N = 240, MORPH_CX = 15.5, MORPH_CY = 16;
   function morphInit(){
@@ -3688,12 +3686,12 @@
     lqRaf = 0;
     if (sealMode !== 'liquid') return;
     const dt = Math.min(64, now - (lqLast || now)); lqLast = now;
-    const up = document.getElementById('up'), inSheet = up && up.classList.contains('on');
     let busy = false;
+    /* one type at a time: in this mode every seal on show is a drop — the home,
+       the cart and every card in the pack sheet alike */
     phoneBox.querySelectorAll('.pc__ring').forEach(r => {
       if (!r.offsetParent && !(r._lq && r._lq.e)) return;
-      const sheet = up && up.contains(r);
-      const live = inSheet ? sheet && r.closest('.up-q.is-sel') : !sheet;
+      const live = !!r.offsetParent;
       const L = lqState(r), to = live ? 1 : 0;
       if (L.e === to && !live) return;
       /* ease toward its target: seal ⇄ drop */
