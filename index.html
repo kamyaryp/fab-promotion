@@ -3548,9 +3548,9 @@
      on round to the front; each starts a moment before the one before it has
      landed, so the turn rolls along the row, and after the last the first
      again. The number is the focus: the back is only a glance.
-     The light: a soft band crosses each face while it turns, moving the way
-     the face turns — in as the face comes round, gone as it goes edge-on — so
-     it reads as the light catching the coin, not a separate effect. */
+     The light: once per turn, a soft band crosses the front as it comes round
+     from edge-on to rest, moving with the turn, so it reads as the light
+     catching the coin (and lands the eye on «×N»), not a separate effect. */
   const COIN_FLIP = 900,       /* each half turn */
         COIN_HOLD = 500,       /* the back: a glance */
         COIN_ALL = COIN_FLIP * 2 + COIN_HOLD,
@@ -3567,7 +3567,7 @@
   let sealMode = 'spin';
   function coinTurn(r){
     const coin = r.querySelector('.pc__coin'), lift = r.querySelector('.pc__lift'),
-          front = r.querySelector('.pc__face:not(.pc__back) .pc__shim i'), back = r.querySelector('.pc__back .pc__shim i');
+          front = r.querySelector('.pc__face:not(.pc__back) .pc__shim i');
     const a = COIN_FLIP / COIN_ALL, E = `cubic-bezier(${COIN_E})`, S = 'cubic-bezier(.4,0,.6,1)';
     const h1 = a * coinEdge, h2 = 1 - a + a * coinEdge;          /* edge-on, both half turns */
     coin.animate([
@@ -3589,13 +3589,9 @@
     const X = (x, o, off) => ({ transform:`translateX(${x}%) skewX(-16deg)`, opacity:o, offset:off });
     const sweep = (from, mid, to, t0, t1) => [X(from, 0, t0), X(mid, 1, t0 + (t1 - t0) * .45), X(to, 0, t1)];
     const hold = (x, t) => X(x, 0, t);
+    /* once per turn: as the front comes round again, catching the «×N» */
     front.animate([
-      X(260, 0, 0), ...sweep(260, 70, -160, .0001, h1).slice(1),
-      hold(-160, h2 - .0002), hold(260, h2 - .0001), ...sweep(260, 70, -160, h2, 1).slice(1),
-    ], { duration:COIN_ALL });
-    back.animate([
-      X(-160, 0, 0), hold(-160, h1), ...sweep(-160, 30, 260, h1, a).slice(1),
-      hold(-160, 1 - a), ...sweep(-160, 30, 260, 1 - a, h2).slice(1), hold(260, 1),
+      X(260, 0, 0), hold(260, h2), ...sweep(260, 70, -160, h2, 1).slice(1),
     ], { duration:COIN_ALL });
   }
   const swCoin = document.getElementById('swCoin');
