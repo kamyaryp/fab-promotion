@@ -1865,6 +1865,10 @@
   /* cards: the carousel's white card; selected = a 2px black ring and a soft
      lift. On the white sheet the shots keep the faint grey ground and edge. */
   .up-q{ border-radius:28px; user-select:none; -webkit-user-select:none; }
+  /* a single offer (two cards) is no carousel: the two share the width evenly */
+  .up--two .up__scroller{ overflow:hidden; cursor:default; }
+  .up--two .up__track{ width:100%; }
+  .up--two .up-q{ flex:1 1 0; width:auto; min-width:0; }
   /* the selection is one ring that travels between the cards: on opening it
      sits on the can that was tapped, then slides over to the 2-pack */
   .up__track{ position:relative; }
@@ -3918,6 +3922,7 @@
     UP_OPT = o.opt; UP_CARD = o.card;
     upEl.querySelector('.up__title').textContent = o.title;
     upEl.querySelector('.up__sub').textContent = o.sub || '';
+    upEl.classList.toggle('up--two', Object.keys(UP_CARD).length === 2);
     upEl.querySelector('.up__track').innerHTML = Object.keys(UP_CARD).map(q => upCardHTML(+q)).join('')
       + '<span class="up__ring" aria-hidden="true"></span>';
     upRingEl = upEl.querySelector('.up__ring'); upRingX = null;
