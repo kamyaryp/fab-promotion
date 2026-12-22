@@ -3604,12 +3604,14 @@
      scallops slowly breathe through each other — every lobe sinks while every
      notch rises, through a smooth circle, until the waves sit half a lobe over;
      the next turn breathes them back. Each point only moves in or out along its
-     own ray, so nothing rotates. Slow, no overshoot, no swell, a faint light.
+     own ray, so nothing rotates. Calm but plain to see: a soft anticipation and
+     a little give at both ends (the waves dip deeper for a moment as they
+     settle), a light swell of the blue, a soft light.
      The edge is taken apart by angle into its ten-fold wave (odd multiples of
      10: they flip sign half a lobe over), the wave's own harmonics (even
      multiples: unchanged half a lobe over, so they fade out and back through
      the circle) and the rest (the seal's slight unevenness, kept as is). */
-  const MORPH_ALL = 1700,      /* one breath */
+  const MORPH_ALL = 1300,      /* one breath */
         MORPH_GAP = 650,       /* after one lands, before the next */
         MORPH_REST = 2200;     /* after the last, before the first again */
   let morphR = null;
@@ -3655,26 +3657,39 @@
     }
     return d + 'Z';
   }
-  const sineInOut = k => -(Math.cos(Math.PI * k) - 1) / 2;
+  /* in-out «back», gentler than the default (c1 1.2 ≈ 8% past each end;
+     a wave that passes its mark by 8% dips 16% deeper for a beat) */
+  const backInOut = (k, c1 = 1.2) => {
+    const c2 = c1 * 1.525;
+    return k < .5 ? (Math.pow(2 * k, 2) * ((c2 + 1) * 2 * k - c2)) / 2
+                  : (Math.pow(2 * k - 2, 2) * ((c2 + 1) * (k * 2 - 2) + c2) + 2) / 2;
+  };
   function morphTurn(r){
     const path = r.querySelector('.pc__seal path'), band = r.querySelector('.pc__face:not(.pc__back) .pc__shim i');
     const from = r._mph || 0, to = 1 - from;
     r._mphBusy = true;
-    const t0 = performance.now();
+    let t0 = null;                /* from its first frame, so a busy start doesn't skip ahead */
     const step = now => {
+      if (t0 == null) t0 = now;
       const k = Math.min(1, (now - t0) / MORPH_ALL);
-      path.setAttribute('d', morphD(from + (to - from) * sineInOut(k)));
+      path.setAttribute('d', morphD(from + (to - from) * backInOut(k)));
       if (k < 1 && sealMode === 'morph') requestAnimationFrame(step);
       else { r._mph = k < 1 ? 0 : to; r._mphBusy = false; if (!r._mph) path.setAttribute('d', SEAL_D); }
     };
     requestAnimationFrame(step);
-    /* a faint light, slow, through the middle of the breath */
+    /* the blue swells a little through the circle; «×N» stays put */
+    r.querySelector('.pc__seal').animate([
+      { transform:'scale(1)', easing:'cubic-bezier(.45,0,.55,1)' },
+      { transform:'scale(1.08)', offset:.5, easing:'cubic-bezier(.45,0,.55,1)' },
+      { transform:'scale(1)' },
+    ], { duration:MORPH_ALL });
+    /* a soft light through the middle of the breath */
     band.animate([
       { transform:'translateX(260%) skewX(-16deg)', opacity:0 },
-      { transform:'translateX(120%) skewX(-16deg)', opacity:.4, offset:.35 },
-      { transform:'translateX(-20%) skewX(-16deg)', opacity:.4, offset:.65 },
+      { transform:'translateX(120%) skewX(-16deg)', opacity:.65, offset:.35 },
+      { transform:'translateX(-20%) skewX(-16deg)', opacity:.65, offset:.65 },
       { transform:'translateX(-160%) skewX(-16deg)', opacity:0 },
-    ], { duration:1300, delay:MORPH_ALL * .2, easing:'cubic-bezier(.45,0,.55,1)' });
+    ], { duration:1100, delay:MORPH_ALL * .2, easing:'cubic-bezier(.45,0,.55,1)' });
   }
   /* the two switches are one choice: spin (both off), coin flip or morph */
   const swCoin = document.getElementById('swCoin'), swMorph = document.getElementById('swMorph');
