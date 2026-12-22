@@ -2130,7 +2130,7 @@
         <option value="3" disabled>Style 3 · N×</option>
       </select></label>
       <label class="sw is-dis" id="swCoin"><input type="checkbox" disabled><span class="dot"></span><span>Coin flip</span></label>
-      <label class="sw on is-dis" id="swMorph"><input type="checkbox" checked disabled><span class="dot"></span><span>Liquid</span></label>
+      <label class="sw is-dis" id="swMorph"><input type="checkbox" disabled><span class="dot"></span><span>Liquid</span></label>
     </div>
   </div>
 
@@ -3760,7 +3760,6 @@
     setTimeout(sealLoop, coin ? (more ? COIN_ALL - COIN_LEAD : COIN_ALL + COIN_REST)
                        : more ? SEAL_NEXT : SEAL_SPIN + SEAL_REST);
   }
-  setSealMode('liquid');               /* the default: the seal (style 2) as a liquid drop */
   sealLoop();
 
   /* the float counter's three looks: add → open → (after a pause) compact */
