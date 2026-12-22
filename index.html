@@ -38,12 +38,14 @@
     --page-h: 960px;       /* its nominal height, and the cap below */
     --page-radius: 48px;
     --page-pad: 12px;      /* the page's gutter — cards are 366, CartItemRow's width */
-    --bar-bottom: 21px;    /* CartFab's safeAreaInsetBottom */
+    /* concentric with the frame: the 68 pill (radius 34) sits 48 − 34 = 14 from
+       the bottom and both sides, so its ends share the frame corners' centres */
+    --bar-bottom: 14px;
     /* The bar sits closer to the frame's edges than the page content does: the
        design puts its card at x=7, 376 wide. The card is what grows outward, so
        the PILL is inset a further 5px and the dock reserves 12 — 12 minus the
        card's 5px of outward growth lands the card on the design's 7. */
-    --bar-pad: 16px;       /* CartFab: the 358 pill sits 16 in from the frame */
+    --bar-pad: 14px;       /* the same 14 as the bottom (see --bar-bottom) */
     --promo-rest: #000000;
 
     /* the progress tint, straight from the design */
