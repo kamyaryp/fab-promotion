@@ -3525,10 +3525,13 @@
   sealWatch();
   function sealsNow(){
     const up = document.getElementById('up');
-    const scope = up && up.classList.contains('on') ? up : homeEl;
-    return [...scope.querySelectorAll('.pc__ring')].filter(r => sealSeen.has(r) && r.offsetParent);
+    /* in the pack sheet only the chosen card's seal turns */
+    if (up && up.classList.contains('on')) return [...up.querySelectorAll('.up-q.is-sel .pc__ring')].filter(r => r.offsetParent);
+    return [...homeEl.querySelectorAll('.pc__ring')].filter(r => sealSeen.has(r) && r.offsetParent);
   }
   function sealTurn(r){
+    /* never start over one that is still turning */
+    if (r.querySelector('.pc__coin').getAnimations().length || r.querySelector('.pc__seal').getAnimations().length) return;
     if (sealMode === 'coin') return coinTurn(r);
     const seal = r.querySelector('.pc__seal'), band = r.querySelector('.pc__face:not(.pc__back) .pc__shim i');
     seal.animate([
@@ -3603,7 +3606,11 @@
     sealLast = null;
   });
   let sealLast = null;
-  (function sealLoop(){
+  let sealT = 0;
+  /* start the round over soon (the pack sheet's choice moved) */
+  function sealKick(ms){ clearTimeout(sealT); sealLast = null; sealT = setTimeout(sealLoop, ms); }
+  function sealLoop(){
+    const setTimeout = (f, ms) => (sealT = window.setTimeout(f, ms));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches){ setTimeout(sealLoop, 2000); return; }
     sealWatch();
     const list = sealsNow();
@@ -3617,7 +3624,8 @@
     if (!more) sealLast = null;
     const coin = sealMode === 'coin';
     setTimeout(sealLoop, coin ? (more ? COIN_ALL - COIN_LEAD : COIN_ALL + COIN_REST) : more ? SEAL_NEXT : SEAL_SPIN + SEAL_REST);
-  })();
+  }
+  sealLoop();
 
   /* the float counter's three looks: add → open → (after a pause) compact */
   const HC_IDLE = 2600, HC_MAX = 99;   /* the cart's own stepper bound */
@@ -3715,18 +3723,22 @@
      one already in view doesn't move the row. */
   const upRow = upEl.querySelector('.up__scroller');
   let upAnim = 0;
-  function upGlide(q, now){
+  function upGlide(q, now, centre){
     cancelAnimationFrame(upAnim);
     const maxS = upRow.scrollWidth - upRow.clientWidth;
     if (maxS <= 0) return;
     const r = upRow.getBoundingClientRect(), c = upRow.querySelector(`.up-q[data-q="${q}"]`).getBoundingClientRect();
     /* RTL: scrollLeft runs 0 (start, right) → −maxS (end, left) */
     const need = c.left < r.left + 16 ? c.left - (r.left + 16) : c.right > r.right - 16 ? c.right - (r.right - 16) : 0;
-    const to = now ? 0 : Math.min(0, Math.max(-maxS, upRow.scrollLeft + need));
+    /* centre: bring the card to the middle of the row (the automatic move) */
+    const mid = (c.left + c.right) / 2 - (r.left + r.right) / 2;
+    const to = now ? 0 : Math.min(0, Math.max(-maxS, upRow.scrollLeft + (centre ? mid : need)));
     const from = upRow.scrollLeft, d = to - from;
     if (now || Math.abs(d) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches){ upRow.scrollLeft = to; return; }
     const t0 = performance.now();
-    const step = t => { const k = Math.min(1, (t - t0) / 480); upRow.scrollLeft = from + d * (1 - Math.pow(1 - k, 3)); if (k < 1) upAnim = requestAnimationFrame(step); };
+    /* centring travels with the ring (620 ms, eased both ends); a nudge is a quick ease-out */
+    const dur = centre ? 620 : 480, ez = centre ? (k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : (k => 1 - Math.pow(1 - k, 3));
+    const step = t => { const k = Math.min(1, (t - t0) / dur); upRow.scrollLeft = from + d * ez(k); if (k < 1) upAnim = requestAnimationFrame(step); };
     upAnim = requestAnimationFrame(step);
   }
   ['pointerdown', 'wheel', 'touchstart'].forEach(ev => upRow.addEventListener(ev, () => cancelAnimationFrame(upAnim), { passive:true }));
@@ -3752,7 +3764,7 @@
     ], { duration:620, easing:'cubic-bezier(.45,0,.2,1)' });
   }
   let upAuto = 0;
-  function upSelect(q, first){
+  function upSelect(q, first, centre){
     const prev = upSel; upSel = q;
     upRing(q, first);
     upEl.querySelectorAll('.up-q').forEach(c => {
@@ -3760,7 +3772,9 @@
       c.classList.toggle('is-sel', on);
       c.querySelector('.up-q__hit').setAttribute('aria-pressed', on);
     });
-    upGlide(q, first);
+    upGlide(q, first, centre);
+    /* the chosen pack's seal turns once the ring has landed on it */
+    if (prev !== q || first) sealKick(first ? 900 : 650);
     const to = fa(UP_OPT[q].price);
     if (first){ upTot.innerHTML = digitCells(to); upTot.dataset.dgValue = to; }
     else rollDigits(upTot, fa(UP_OPT[prev].price), to, Math.sign(UP_OPT[q].price - UP_OPT[prev].price));
@@ -3775,12 +3789,13 @@
        choice moves over to the 2-pack, and the total rolls up with it */
     upSelect(1, true);
     clearTimeout(upAuto);
-    upAuto = setTimeout(() => { if (upEl.classList.contains('on') && upSel === 1) upSelect(2); }, 650);
+    upAuto = setTimeout(() => { if (upEl.classList.contains('on') && upSel === 1) upSelect(2, false, true); }, 650);
     setTimeout(() => upEl.querySelector('.up__sheet').focus({ preventScroll:true }), 60);
   }
   function closeUp(){
     clearTimeout(upAuto);
     upEl.classList.remove('on');
+    sealKick(600);                       /* the home's round picks up again */
     upEl.setAttribute('aria-hidden', 'true');
     if (upEl.contains(document.activeElement)) document.activeElement.blur();
   }
