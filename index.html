@@ -1491,6 +1491,9 @@
   .sw.on{ color:#fff; border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.13); }
   .sw.on .dot{ background:var(--accent); }
   .sw.on .dot::after{ transform:translateX(12px); }
+  /* switched off for now: shown, but it can't be changed */
+  .sw.is-dis{ opacity:.4; cursor:not-allowed; }
+  .sw.is-dis:hover{ background:rgba(255,255,255,.06); }
 
   /* The FAB's controls and the cart's controls are two layers of ONE slot, not
      two rows. Stacking them means the phase you are not in is genuinely gone
@@ -2122,12 +2125,12 @@
     <!-- the home's «پک‌های به‌صرفه» badge -->
     <div class="tools-row">
       <label class="num"><span>Pack badge</span><select id="packStyle">
-        <option value="1">Style 1 · ribbon</option>
+        <option value="1" disabled>Style 1 · ribbon</option>
         <option value="2" selected>Style 2 · seal</option>
-        <option value="3">Style 3 · N×</option>
+        <option value="3" disabled>Style 3 · N×</option>
       </select></label>
-      <label class="sw" id="swCoin"><input type="checkbox"><span class="dot"></span><span>Coin flip</span></label>
-      <label class="sw on" id="swMorph"><input type="checkbox" checked><span class="dot"></span><span>Liquid</span></label>
+      <label class="sw is-dis" id="swCoin"><input type="checkbox" disabled><span class="dot"></span><span>Coin flip</span></label>
+      <label class="sw on is-dis" id="swMorph"><input type="checkbox" checked disabled><span class="dot"></span><span>Liquid</span></label>
     </div>
   </div>
 
