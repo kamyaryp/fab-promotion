@@ -2356,7 +2356,7 @@
        shows (#phone[data-pack]), the same choice as on the home's cards */
     const rib = it.pack
       ? `<span class="pack-rib" aria-hidden="true">${RIB_SVG}<b dir="ltr">${RIB_X}<span>${fa(it.pack)}</span></b></span>`
-        + `<span class="pk-ring" aria-hidden="true">${SEAL_HTML(it.pack)}</span>`
+        + `<span class="pk-ring" aria-hidden="true">${SEAL_HTML(it.badge === 'deal' ? 'deal' : it.pack)}</span>`
         + `<b class="pk-mult" dir="ltr" aria-hidden="true"><i class="o">${fa(it.pack)}<span>×</span></i><i class="f">${fa(it.pack)}<span>×</span></i></b>`
       : it.deal ? `<span class="pk-ring" aria-hidden="true">${SEAL_HTML('deal')}</span>` : '';
     return thumb(it.thumb, cls, rib + (extra || ''));
@@ -3399,12 +3399,12 @@
       { img:'kharbar-20', title:'ماکارونی فرمی تک ماکارون', price:47500, was:56000, off:15 } ] },
     { promo:true, title:'پک‌های به‌صرفه', desc:'هرچی بیشتر، ارزون‌تر', products:[
       { img:'miva',   title:'آب معدنی میوا 500 میلی لیتری', pack:6, price:97500,  was:150000, off:35 },
-      { img:'fibora', title:'کراکر هفت‌غله فیبورا 35 گرمی', pack:3, price:64800,  was:135000, off:52 },
+      { img:'fibora', title:'کراکر هفت‌غله فیبورا 35 گرمی', pack:3, badge:'deal', price:64800,  was:135000, off:52 },
       { img:'chili',  title:'سس چیلی تای کاله 400 گرمی',   pack:4, price:433500, was:510000, off:30 },
-      { img:'bundle-1', title:'نوشابه انرژی زا بدون شکر هپی لایف ۲۵۰ میلی لیتر', pack:4, price:468000, was:540000 },
+      { img:'bundle-1', title:'نوشابه انرژی زا بدون شکر هپی لایف ۲۵۰ میلی لیتر', pack:4, badge:'deal', price:468000, was:540000 },
       { img:'bundle-2', title:'پاستیل شیبا طرح ترش - ۹۰ گرم', pack:3, price:312000, was:360000 },
       { img:'bundle-10', title:'کنسرو ماهی تن در روغن تحفه - ۱۸۰ گرم', pack:3, price:795000, was:900000 },
-      { img:'bundle-4', title:'کره پاستوریزه پاک وزن ۱۰۰ گرم', pack:2, price:276000, was:306000 },
+      { img:'bundle-4', title:'کره پاستوریزه پاک وزن ۱۰۰ گرم', pack:2, badge:'deal', price:276000, was:306000 },
       { img:'bundle-9', title:'نکتار آناناس سن ایچ حجم ۷۵۰ میلی لیتر', pack:2, price:410000, was:454000 } ] },
     { title:'لبنیات', products:[
       { img:'labaniat-13', title:'کره حیوانی آذربایجان', sup:'۱۰۰ گرم', price:98000, was:115000, off:15 },
@@ -3437,7 +3437,8 @@
       : `<div class="price"><span class="price-main">${money(p.price)}</span></div>`;
     return `<article class="pc ${white ? 'pc--white' : 'pc--noBg'}${off ? ' pc--off' : ''}" data-id="${id}">`
       + (p.pack ? `<span class="pc__rib" aria-hidden="true">${HC_RIB}<b dir="rtl">پک ${fa(p.pack)} تایی</b></span>`
-          + `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(p.pack)}</span>`
+          /* badge:'deal' — the seal says «پک به‌صرفه» instead of «×N» (both kinds sit side by side) */
+          + `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(p.badge === 'deal' ? 'deal' : p.pack)}</span>`
           + `<b class="pc__mult" dir="ltr" aria-hidden="true"><i class="o">${fa(p.pack)}<span>×</span></i><i class="f">${fa(p.pack)}<span>×</span></i></b>` : '')
       + (p.deal ? `<span class="pc__ring" aria-hidden="true">${SEAL_HTML('deal')}</span>` : '')
       + `<div class="pc__media"><div class="pc__thumb"><img src="${HC_IMG[p.img]}" alt="" draggable="false"></div>`
@@ -3837,7 +3838,7 @@
     if (p._thumb == null){ PHOTOS.push(HC_IMG[p.img]); p._thumb = PHOTOS.length - 1; }
     const it = {
       name: p.pack ? `پک ${fa(p.pack)} تایی ${p.title}` : p.deal ? `پک ${p.title}` : (p.sup ? `${p.title} - ${p.sup}` : p.title),
-      price: p.price, was: p.was, qty: q, thumb: p._thumb, pack: p.pack, deal: p.deal,
+      price: p.price, was: p.was, qty: q, thumb: p._thumb, pack: p.pack, deal: p.deal, badge: p.badge,
     };
     list.insertAdjacentHTML('beforeend',
       (list.children.length ? '<div class="item-sep"></div>' : '')
