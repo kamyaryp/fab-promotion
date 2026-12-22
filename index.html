@@ -1666,6 +1666,7 @@
   .pc__back svg{ display:block; width:100%; height:100%; }
   .pk-ring .pc__seal, .pc__seal{ position:absolute; inset:0; display:block; will-change:transform; }
   /* overflow: the morph's far shape reaches radius 16 sideways too, past the 31 px box */
+  .phone[data-seal="liquid"] .pc__shim{ inset:3px; }   /* inside the drop's closest edge */
   .pk-ring .pc__seal svg, .pc__seal svg{ display:block; width:100%; height:100%; overflow:visible; }
   /* the shimmer: a soft white band crossing the seal right → left while it
      turns, clipped just inside the scallops so it never shows past them */
@@ -2123,7 +2124,7 @@
         <option value="3">Style 3 · N×</option>
       </select></label>
       <label class="sw" id="swCoin"><input type="checkbox"><span class="dot"></span><span>Coin flip</span></label>
-      <label class="sw" id="swMorph"><input type="checkbox"><span class="dot"></span><span>Morph</span></label>
+      <label class="sw" id="swMorph"><input type="checkbox"><span class="dot"></span><span>Liquid</span></label>
     </div>
   </div>
 
@@ -3533,9 +3534,8 @@
   }
   function sealTurn(r){
     /* never start over one that is still turning */
-    if (r._mphBusy || r.querySelector('.pc__coin').getAnimations().length || r.querySelector('.pc__seal').getAnimations().length) return;
+    if (r.querySelector('.pc__coin').getAnimations().length || r.querySelector('.pc__seal').getAnimations().length) return;
     if (sealMode === 'coin') return coinTurn(r);
-    if (sealMode === 'morph') return morphTurn(r);
     const seal = r.querySelector('.pc__seal'), band = r.querySelector('.pc__face:not(.pc__back) .pc__shim i');
     seal.animate([
       { transform:'rotate(0deg) scale(1)' },
@@ -3600,20 +3600,17 @@
       X(260, 0, 0), hold(260, h2), ...sweep(260, 70, -160, h2, 1).slice(1),
     ], { duration:COIN_ALL });
   }
-  /* «Morph» (the tools' switch), the quiet one: the seal doesn't turn. Its
-     scallops slowly breathe through each other — every lobe sinks while every
-     notch rises, through a smooth circle, until the waves sit half a lobe over;
-     the next turn breathes them back. Each point only moves in or out along its
-     own ray, so nothing rotates. Calm but plain to see: a soft anticipation and
-     a little give at both ends (the waves dip deeper for a moment as they
-     settle), a light swell of the blue, a soft light.
-     The edge is taken apart by angle into its ten-fold wave (odd multiples of
-     10: they flip sign half a lobe over), the wave's own harmonics (even
-     multiples: unchanged half a lobe over, so they fade out and back through
-     the circle) and the rest (the seal's slight unevenness, kept as is). */
-  const MORPH_ALL = 1300,      /* one breath */
-        MORPH_GAP = 650,       /* after one lands, before the next */
-        MORPH_REST = 2200;     /* after the last, before the first again */
+  /* «Liquid» (the tools' third switch): no turns and no round. Every seal in
+     view is a soft drop of blue liquid that never quite settles: its edge
+     wanders slowly and at random, each seal on its own, while «×N» stays still.
+     The edge is a circle plus five quick waves (3–7 per turn round the edge),
+     each drifting at its own pace with its own wobble, so the motion never
+     repeats in an obvious way. Their sizes add up to at most LQ_AMP, so the
+     edge never comes closer to the centre than LQ_R − LQ_AMP = 13 px — the
+     «×N» (about 17 × 12 px, 10.4 px from the centre to a corner) always sits
+     inside the blue with room to spare. Now and then, on its own clock, a
+     faint light drifts across. In the pack sheet only the chosen card's seal
+     is liquid; the others ease back to the plain seal. */
   let morphR = null;
   const MORPH_N = 240, MORPH_CX = 15.5, MORPH_CY = 16;
   function morphInit(){
@@ -3649,60 +3646,89 @@
     }
     return (morphR = { base, odd, even });
   }
-  function morphD(t){
-    const R = morphInit(), u = 1 - 2 * t, v = Math.abs(u); let d = '';
+  const LQ_R = 15.2,           /* the drop's mean radius */
+        LQ_AMP = 2.2,          /* the waves' sizes, added up: the most the edge can move */
+        LQ_EASE = 700;         /* seal ⇄ drop, on switching and in the sheet */
+  /* waves: how many per turn, share of LQ_AMP, drift (rad/s). More, shorter
+     waves give the drop more corners; faster drift and wobble make it runnier */
+  const LQ_W = [
+    { k:3, a:.27, w:1.0 }, { k:4, a:.23, w:-1.25 }, { k:5, a:.2, w:1.5 }, { k:6, a:.17, w:-1.8 }, { k:7, a:.13, w:2.1 },
+  ];
+  const lqSeal = () => { const R = morphInit(); return R.base.map((v, i) => v + R.odd[i] + R.even[i]); };
+  let lqSealR = null, lqRaf = 0;
+  function lqState(r){
+    if (!r._lq){
+      const rnd = () => Math.random();
+      r._lq = { e:0, t0:performance.now() - rnd() * 60000, shim:performance.now() + 1500 + rnd() * 5000,
+        w:LQ_W.map(q => ({ ...q, p:rnd() * 6.283, m:.5 + rnd() * .5, mf:.6 + rnd() * .6, mp:rnd() * 6.283, af:.5 + rnd() * .6, ap:rnd() * 6.283 })) };
+    }
+    return r._lq;
+  }
+  function lqD(r, now){
+    const L = lqState(r), t = (now - L.t0) / 1000, e = L.e;
+    lqSealR = lqSealR || lqSeal();
+    /* each wave: its drift, a slow wobble on the drift, and a slowly breathing size */
+    const W = L.w.map(q => ({ k:q.k, ph:q.p + q.w * t + q.m * Math.sin(q.mf * t + q.mp), amp:LQ_AMP * q.a * (.65 + .35 * Math.sin(q.af * t + q.ap)) }));
+    let d = '';
     for (let i = 0; i < MORPH_N; i++){
-      const th = Math.PI * 2 * i / MORPH_N, r = R.base[i] + R.odd[i] * u + R.even[i] * v;
-      d += (i ? 'L' : 'M') + (MORPH_CX + r * Math.cos(th)).toFixed(2) + ' ' + (MORPH_CY + r * Math.sin(th)).toFixed(2);
+      const th = Math.PI * 2 * i / MORPH_N;
+      let rr = LQ_R;
+      for (const q of W) rr += q.amp * Math.sin(q.k * th + q.ph);
+      rr = lqSealR[i] + (rr - lqSealR[i]) * e;
+      d += (i ? 'L' : 'M') + (MORPH_CX + rr * Math.cos(th)).toFixed(2) + ' ' + (MORPH_CY + rr * Math.sin(th)).toFixed(2);
     }
     return d + 'Z';
   }
-  /* in-out «back», gentler than the default (c1 1.2 ≈ 8% past each end;
-     a wave that passes its mark by 8% dips 16% deeper for a beat) */
-  const backInOut = (k, c1 = 1.2) => {
-    const c2 = c1 * 1.525;
-    return k < .5 ? (Math.pow(2 * k, 2) * ((c2 + 1) * 2 * k - c2)) / 2
-                  : (Math.pow(2 * k - 2, 2) * ((c2 + 1) * (k * 2 - 2) + c2) + 2) / 2;
-  };
-  function morphTurn(r){
-    const path = r.querySelector('.pc__seal path'), band = r.querySelector('.pc__face:not(.pc__back) .pc__shim i');
-    const from = r._mph || 0, to = 1 - from;
-    r._mphBusy = true;
-    let t0 = null;                /* from its first frame, so a busy start doesn't skip ahead */
-    const step = now => {
-      if (t0 == null) t0 = now;
-      const k = Math.min(1, (now - t0) / MORPH_ALL);
-      path.setAttribute('d', morphD(from + (to - from) * backInOut(k)));
-      if (k < 1 && sealMode === 'morph') requestAnimationFrame(step);
-      else { r._mph = k < 1 ? 0 : to; r._mphBusy = false; if (!r._mph) path.setAttribute('d', SEAL_D); }
-    };
-    requestAnimationFrame(step);
-    /* the blue swells a little through the circle; «×N» stays put */
-    r.querySelector('.pc__seal').animate([
-      { transform:'scale(1)', easing:'cubic-bezier(.45,0,.55,1)' },
-      { transform:'scale(1.08)', offset:.5, easing:'cubic-bezier(.45,0,.55,1)' },
-      { transform:'scale(1)' },
-    ], { duration:MORPH_ALL });
-    /* a soft light through the middle of the breath */
-    band.animate([
-      { transform:'translateX(260%) skewX(-16deg)', opacity:0 },
-      { transform:'translateX(120%) skewX(-16deg)', opacity:.65, offset:.35 },
-      { transform:'translateX(-20%) skewX(-16deg)', opacity:.65, offset:.65 },
-      { transform:'translateX(-160%) skewX(-16deg)', opacity:0 },
-    ], { duration:1100, delay:MORPH_ALL * .2, easing:'cubic-bezier(.45,0,.55,1)' });
+  let lqLast = 0;
+  function lqFrame(now){
+    lqRaf = 0;
+    if (sealMode !== 'liquid') return;
+    const dt = Math.min(64, now - (lqLast || now)); lqLast = now;
+    const up = document.getElementById('up'), inSheet = up && up.classList.contains('on');
+    let busy = false;
+    phoneBox.querySelectorAll('.pc__ring').forEach(r => {
+      if (!r.offsetParent && !(r._lq && r._lq.e)) return;
+      const sheet = up && up.contains(r);
+      const live = inSheet ? sheet && r.closest('.up-q.is-sel') : !sheet;
+      const L = lqState(r), to = live ? 1 : 0;
+      if (L.e === to && !live) return;
+      /* ease toward its target: seal ⇄ drop */
+      L.e = to > L.e ? Math.min(1, L.e + dt / LQ_EASE) : Math.max(0, L.e - dt / LQ_EASE);
+      const path = r.querySelector('.pc__seal path');
+      const ez = L.e * L.e * (3 - 2 * L.e);
+      if (L.e === 0) path.setAttribute('d', SEAL_D);
+      else { const keep = L.e; L.e = ez; path.setAttribute('d', lqD(r, now)); L.e = keep; }
+      busy = busy || live || L.e > 0;
+      if (live && L.e === 1 && now > L.shim){
+        L.shim = now + 5000 + Math.random() * 6000;
+        r.querySelector('.pc__face:not(.pc__back) .pc__shim i').animate([
+          { transform:'translateX(260%) skewX(-16deg)', opacity:0 },
+          { transform:'translateX(120%) skewX(-16deg)', opacity:.45, offset:.35 },
+          { transform:'translateX(-20%) skewX(-16deg)', opacity:.45, offset:.65 },
+          { transform:'translateX(-160%) skewX(-16deg)', opacity:0 },
+        ], { duration:1600, easing:'cubic-bezier(.45,0,.55,1)' });
+      }
+    });
+    if (busy) lqRaf = requestAnimationFrame(lqFrame);
   }
-  /* the two switches are one choice: spin (both off), coin flip or morph */
+  function lqStart(){
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!lqRaf){ lqLast = 0; lqRaf = requestAnimationFrame(lqFrame); }
+  }
+  /* the switches are one choice: spin (all off), coin flip or liquid */
   const swCoin = document.getElementById('swCoin'), swMorph = document.getElementById('swMorph');
   function setSealMode(m){
     sealMode = m;
-    [[swCoin, 'coin'], [swMorph, 'morph']].forEach(([sw, k]) => { sw.classList.toggle('on', m === k); sw.querySelector('input').checked = m === k; });
+    [[swCoin, 'coin'], [swMorph, 'liquid']].forEach(([sw, k]) => { sw.classList.toggle('on', m === k); sw.querySelector('input').checked = m === k; });
     /* whatever is mid-turn lands at rest; the round starts over in the new way */
     phoneBox.querySelectorAll('.pc__lift, .pc__coin, .pc__seal, .pc__shim i').forEach(el => el.getAnimations().forEach(x => x.cancel()));
-    phoneBox.querySelectorAll('.pc__ring').forEach(r => { r._mph = 0; r._mphBusy = false; const p = r.querySelector('.pc__seal path'); if (p) p.setAttribute('d', SEAL_D); });
+    phoneBox.querySelectorAll('.pc__ring').forEach(r => { r._lq = null; const p = r.querySelector('.pc__seal path'); if (p) p.setAttribute('d', SEAL_D); });
+    phoneBox.dataset.seal = m;
     sealLast = null;
+    if (m === 'liquid') lqStart();
   }
   swCoin.querySelector('input').addEventListener('change', e => setSealMode(e.target.checked ? 'coin' : 'spin'));
-  swMorph.querySelector('input').addEventListener('change', e => setSealMode(e.target.checked ? 'morph' : 'spin'));
+  swMorph.querySelector('input').addEventListener('change', e => setSealMode(e.target.checked ? 'liquid' : 'spin'));
   let sealLast = null;
   let sealT = 0;
   /* start the round over soon (the pack sheet's choice moved) */
@@ -3710,6 +3736,8 @@
   function sealLoop(){
     const setTimeout = (f, ms) => (sealT = window.setTimeout(f, ms));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches){ setTimeout(sealLoop, 2000); return; }
+    /* liquid has no turns: keep its frame loop alive (a sheet opening wakes it) */
+    if (sealMode === 'liquid'){ lqStart(); setTimeout(sealLoop, 500); return; }
     sealWatch();
     const list = sealsNow();
     if (!list.length){ sealLast = null; setTimeout(sealLoop, 800); return; }
@@ -3720,9 +3748,8 @@
     sealLast = next;
     const more = list.some(r => next.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING);
     if (!more) sealLast = null;
-    const coin = sealMode === 'coin', mph = sealMode === 'morph';
+    const coin = sealMode === 'coin';
     setTimeout(sealLoop, coin ? (more ? COIN_ALL - COIN_LEAD : COIN_ALL + COIN_REST)
-                       : mph ? MORPH_ALL + (more ? MORPH_GAP : MORPH_REST)
                        : more ? SEAL_NEXT : SEAL_SPIN + SEAL_REST);
   }
   sealLoop();
