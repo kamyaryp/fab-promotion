@@ -870,7 +870,8 @@
     position:absolute; inset:0;
     z-index:10;                       /* under the bar, over the black page */
     background: var(--terra);
-    clip-path: inset(calc(100% - 88px) 17px 22px 17px round 33px);
+    /* 1px inside the 68 pill, wherever --bar-bottom / --bar-pad put it */
+    clip-path: inset(calc(100% - var(--bar-bottom) - 67px) calc(var(--bar-pad) + 1px) calc(var(--bar-bottom) + 1px) calc(var(--bar-pad) + 1px) round 33px);
     /* A plain CSS transition, deliberately. Driving this from script with
        Element.animate() instead was measurably worse on real hardware — same
        property, same curve, but a handful of frames for the whole trip — so
