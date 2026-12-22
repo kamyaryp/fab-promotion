@@ -3502,9 +3502,9 @@
      again from the first. Each turn is one soft clockwise revolution with a
      slight swell, and a shimmer crosses the seal while it turns; the «×N»
      never moves. While the pack sheet is open only its own seals take part. */
-  const SEAL_SPIN = 1200,      /* one revolution */
-        SEAL_NEXT = 700,       /* the next seal starts while this one lands */
-        SEAL_REST = 2600;      /* pause after the last seal of a round */
+  const SEAL_SPIN = 1800,      /* one revolution, slow */
+        SEAL_NEXT = 1050,      /* the next seal starts while this one lands */
+        SEAL_REST = 700;       /* pause after the last seal lands, before the first again */
   const sealSeen = new Set();
   const sealIO = new IntersectionObserver(es => es.forEach(e => {
     e.intersectionRatio > .98 ? sealSeen.add(e.target) : sealSeen.delete(e.target);
@@ -3528,7 +3528,7 @@
       { transform:'translateX(120%) skewX(-16deg)', opacity:1, offset:.3 },
       { transform:'translateX(-20%) skewX(-16deg)', opacity:1, offset:.7 },
       { transform:'translateX(-160%) skewX(-16deg)', opacity:0 },
-    ], { duration:800, delay:220, easing:'cubic-bezier(.4,0,.2,1)' });
+    ], { duration:1150, delay:330, easing:'cubic-bezier(.4,0,.2,1)' });
   }
   let sealLast = null;
   (function sealLoop(){
