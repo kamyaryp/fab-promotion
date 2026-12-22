@@ -1651,19 +1651,32 @@
     transform:translate(-50%,-50%) rotate(45deg);
     font-size:11px; line-height:20px; font-weight:700; color:#0D296E; white-space:nowrap;
   }
-  /* style 2 (1105:1975): a 32 white disc, a 2px dashed (3/3) blue ring inside
-     its edge, «N×» ExtraBold 16 in blue, turned 20°; its centre sits at
-     (111.5, 24.5) of the 136 card, as in Figma */
+  /* style 2 (Kamyar 1126:1883): a 31×32 scalloped seal in blue, «×N» in
+     white on it (× from Figma, N Digikala ExtraBold 16), 12px in from the
+     card's top and right. The seal turns; the «×N» on it never does. */
   .pc__ring{
-    position:absolute; right:8.5px; top:8.5px; z-index:2; width:32px; height:32px;
-    transform:rotate(20deg); pointer-events:none;
-    filter:drop-shadow(0 2px 3px rgba(0,0,0,.12));
+    position:absolute; right:12px; top:12px; z-index:2; width:31px; height:32px;
+    pointer-events:none;
   }
-  .pc__ring svg{ position:absolute; inset:0; width:32px; height:32px; }
-  /* placed by its INK, not its line box: hcCentreRings() reads the glyphs'
-     real bounds in this browser and puts their middle on the disc's centre,
-     so it doesn't depend on how the font's line metrics come out */
-  .pc__ring b{ position:absolute; left:0; top:0; font-size:16px; font-weight:800; color:#005DE1; white-space:nowrap; }
+  .pk-ring .pc__seal, .pc__seal{ position:absolute; inset:0; display:block; will-change:transform; }
+  .pk-ring .pc__seal svg, .pc__seal svg{ display:block; width:100%; height:100%; }
+  /* the shimmer: a soft white band crossing the seal right → left while it
+     turns, clipped just inside the scallops so it never shows past them */
+  .pc__shim{ position:absolute; inset:1.5px; border-radius:50%; overflow:hidden; }
+  .pc__shim i{
+    position:absolute; top:-30%; bottom:-30%; left:0; width:55%; opacity:0;
+    background:linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.22) 28%, rgba(255,255,255,.72) 50%, rgba(255,255,255,.22) 72%, rgba(255,255,255,0) 100%);
+    transform:translateX(260%) skewX(-16deg);
+  }
+  .pc__ring b, .pk-ring b{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:1px;
+    font-size:16px; font-weight:800; color:#fff; white-space:nowrap;
+  }
+  /* × sits a touch low, as in Figma (its ink centre is .85px under the seal's) */
+  .pc__ring b svg, .pk-ring b svg{ display:block; flex:none; width:7.17px; height:7.15px; transform:translateY(.85px); }
+  /* the number is placed by its INK: hcCentreRings() measures the glyph in
+     this browser and moves it so its middle is on the seal's centre line */
+  .pc__ring b span, .pk-ring b span{ display:block; }
   /* style 3 (1098:3954): «N×» on its own — the number ExtraBold 20, the sign
      26 — blue with a 4px white outline and a soft drop, turned 8°. Figma keeps
      its top-right corner at (126.0, 4.9) whatever the number's width. */
@@ -1684,13 +1697,11 @@
   /* the same two badges on the cart's 69px shot, at three quarters of the
      card's size: a 24 disc (1.5px dashed ring, «N×» ExtraBold 12) and the
      outlined «N×» (15 / 19.5, 6px outline), in the shot's top-right corner */
+  /* the cart's 69px shot: the same seal at three quarters (23×24, «×N» 12) */
   .pk-ring{
-    position:absolute; right:3px; top:3px; z-index:2; width:24px; height:24px;
-    transform:rotate(20deg); pointer-events:none;
-    filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.12));
+    position:absolute; right:3px; top:3px; z-index:2; width:31px; height:32px;
+    transform:scale(.75); transform-origin:100% 0; pointer-events:none;
   }
-  .pk-ring svg{ position:absolute; inset:0; width:24px; height:24px; }
-  .pk-ring b{ position:absolute; left:0; top:0; font-size:12px; font-weight:800; color:#005DE1; white-space:nowrap; }
   .pk-mult{
     position:absolute; right:5px; top:2px; z-index:2;
     transform:rotate(8deg); transform-origin:100% 0;
@@ -1702,7 +1713,7 @@
   .pk-mult i.o{ position:absolute; inset:0; color:#fff; -webkit-text-stroke:6px #fff; }
   .pk-mult i.f{ position:relative; }
 
-  /* one pack badge at a time, picked in the tools (default style 1), on the
+  /* one pack badge at a time, picked in the tools (default style 2, the seal), on the
      home's cards and the cart's rows alike */
   .phone:not([data-pack="2"]) .pc__ring,
   .phone:not([data-pack="2"]) .pk-ring,
@@ -1862,8 +1873,6 @@
   .up-q .pc__rib{ top:4px; right:4px; border-top-right-radius:24px; overflow:hidden; }
   .up-q .pc__rib svg path{ fill:#005DE1; }
   .up-q .pc__rib b{ color:#fff; }
-  .up-q .pc__ring circle{ fill:#005DE1; stroke:#fff; }
-  .up-q .pc__ring b{ color:#fff; }
   .up-q .pc__mult i.o{ color:#005DE1; -webkit-text-stroke-color:#005DE1; }
   .up-q .pc__mult i.f{ color:#fff; }
 
@@ -2102,8 +2111,8 @@
     <!-- the home's «پک‌های به‌صرفه» badge -->
     <div class="tools-row">
       <label class="num"><span>Pack badge</span><select id="packStyle">
-        <option value="1" selected>Style 1 · ribbon</option>
-        <option value="2">Style 2 · dashed circle</option>
+        <option value="1">Style 1 · ribbon</option>
+        <option value="2" selected>Style 2 · seal</option>
         <option value="3">Style 3 · N×</option>
       </select></label>
     </div>
@@ -2307,12 +2316,15 @@
   const RIB_SVG = '<svg class="rib" viewBox="0 0 61 61" aria-hidden="true"><path d="M0.000203833 -0.18868C1.69951 1.51062 1.94741 4.8916 3.64671 6.5909C5.34601 8.2902 8.61166 8.42277 10.311 10.1221C12.0101 11.8212 12.1428 15.087 13.8421 16.7863C15.5414 18.4856 18.8071 18.6182 20.5064 20.3175C22.2057 22.0168 22.3382 25.2824 24.0375 26.9817C25.7368 28.681 29.0025 28.8136 30.7018 30.5129C32.4011 32.2122 32.5337 35.4779 34.233 37.1772C35.9323 38.8765 39.1979 39.009 40.8972 40.7083C42.5965 42.4076 42.7291 45.6733 44.4284 47.3726C46.1277 49.0719 49.3933 49.2044 51.0926 50.9037C52.7919 52.603 52.9245 55.8687 54.6238 57.568C56.3231 59.2673 59.3959 59.207 61.0952 60.9063L102.315 19.6868L41.2197 -41.4082L0.000203833 -0.18868Z" fill="#005DE1"/></svg>';
   /* the ribbon's «×», a cross in the turned text's own frame */
   const RIB_X = '<svg viewBox="0 0 7 7" aria-hidden="true"><path d="M1.4 1.4l4.2 4.2M5.6 1.4 1.4 5.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  /* pack badge style 2: the seal, its shimmer, and «×N» (shared by the home's
+     cards and the cart's rows) */
+  const SEAL_HTML = N => `<span class="pc__seal"><svg viewBox="0 0 31 32" aria-hidden="true"><path fill="#005DE1" d="M12.7544 1.00086C13.5751 0.372954 14.6005 0 15.7129 0C16.8926 0 17.9745 0.419441 18.818 1.11754C19.7344 1.87603 20.8934 2.27785 22.0819 2.24925C23.1143 2.22421 24.1628 2.52618 25.0627 3.1811C26.0171 3.87549 26.6462 4.85171 26.9189 5.91309C27.2151 7.06613 27.9169 8.07347 28.8953 8.74985C29.7452 9.33749 30.4162 10.1989 30.76 11.2585C31.1245 12.3822 31.0605 13.5422 30.6582 14.5614C30.2211 15.6687 30.1976 16.8967 30.5922 18.0198C30.9349 18.9955 30.9722 20.0875 30.6285 21.147C30.2639 22.2708 29.5312 23.1716 28.6076 23.7593C27.6041 24.3978 26.8644 25.3774 26.5244 26.5183C26.229 27.5093 25.6183 28.4147 24.7184 29.0696C23.764 29.7641 22.6424 30.0616 21.5504 29.9934C20.3638 29.9192 19.1904 30.2763 18.2456 30.9991C17.425 31.627 16.3996 32 15.2872 32C14.1075 32 13.0256 31.5806 12.182 30.8825C11.2656 30.124 10.1067 29.7221 8.91825 29.7509C7.88583 29.7758 6.83727 29.4738 5.93736 28.819C4.98296 28.1245 4.35375 27.1483 4.08119 26.087C3.78484 24.9339 3.08316 23.9265 2.10482 23.2502C1.2549 22.6626 0.583894 21.8011 0.240062 20.7416C-0.124532 19.6178 -0.0605262 18.4578 0.341889 17.4386C0.778953 16.3313 0.80236 15.1033 0.407879 13.9802C0.065237 13.0045 0.0278122 11.9125 0.371644 10.853C0.736238 9.72938 1.46886 8.82852 2.39245 8.24074C3.39591 7.60225 4.13568 6.62258 4.47568 5.48173C4.77097 4.49068 5.3818 3.58531 6.28172 2.93039C7.23612 2.236 8.35754 1.93841 9.44973 2.00675C10.6363 2.08091 11.8097 1.72372 12.7544 1.00086Z"/></svg></span><span class="pc__shim"><i></i></span><b dir="ltr"><svg viewBox="5.41 13.29 7.17 7.15" aria-hidden="true"><path fill="#fff" d="M5.41344 19.244L11.3654 13.292L12.5814 14.492L6.61344 20.444L5.41344 19.244ZM5.41344 14.492L6.61344 13.292L12.5814 19.244L11.3654 20.444L5.41344 14.492Z"/></svg><span>${fa(N)}</span></b>`;
   function thumbOf(it, cls, extra){
     /* all three pack badges are drawn; the tools' «Pack badge» picks which one
        shows (#phone[data-pack]), the same choice as on the home's cards */
     const rib = it.pack
       ? `<span class="pack-rib" aria-hidden="true">${RIB_SVG}<b dir="ltr">${RIB_X}<span>${fa(it.pack)}</span></b></span>`
-        + `<span class="pk-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.25" fill="#fff" stroke="#005DE1" stroke-width="1.5" stroke-dasharray="2.25 2.25"/></svg><b dir="ltr">${fa(it.pack)}×</b></span>`
+        + `<span class="pk-ring" aria-hidden="true">${SEAL_HTML(it.pack)}</span>`
         + `<b class="pk-mult" dir="ltr" aria-hidden="true"><i class="o">${fa(it.pack)}<span>×</span></i><i class="f">${fa(it.pack)}<span>×</span></i></b>` : '';
     return thumb(it.thumb, cls, rib + (extra || ''));
   }
@@ -3391,7 +3403,7 @@
       : `<div class="price"><span class="price-main">${money(p.price)}</span></div>`;
     return `<article class="pc ${white ? 'pc--white' : 'pc--noBg'}${off ? ' pc--off' : ''}" data-id="${id}">`
       + (p.pack ? `<span class="pc__rib" aria-hidden="true">${HC_RIB}<b dir="rtl">پک ${fa(p.pack)} تایی</b></span>`
-          + `<span class="pc__ring" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#fff" stroke="#005DE1" stroke-width="2" stroke-dasharray="3 3"/></svg><b dir="ltr">${fa(p.pack)}×</b></span>`
+          + `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(p.pack)}</span>`
           + `<b class="pc__mult" dir="ltr" aria-hidden="true"><i class="o">${fa(p.pack)}<span>×</span></i><i class="f">${fa(p.pack)}<span>×</span></i></b>` : '')
       + `<div class="pc__media"><div class="pc__thumb"><img src="${HC_IMG[p.img]}" alt="" draggable="false"></div>`
       + (off ? `<span class="pc__off">-${fa(off)} ٪</span>` : '')
@@ -3461,24 +3473,20 @@
         </div>
       </section>
     </div>`);
-  phoneBox.dataset.pack = '1';
-  /* style 2's «N×»: with line-height = the font's own ascent + descent the
-     baseline sits exactly `ascent` below the box top, so the ink's box is known
-     from measureText and can be centred on the disc (16, 16) */
+  phoneBox.dataset.pack = '2';
+  /* style 2's number: with line-height = the font's own ascent + descent the
+     baseline sits exactly `ascent` below the line box's top, so the ink's
+     middle is known from measureText and can be put on the box's middle */
   function hcCentreRings(){
     const g = document.createElement('canvas').getContext('2d');
-    phoneBox.querySelectorAll('.pc__ring b, .pk-ring b').forEach(b => {
-      /* from CSS, not layout: a hidden style's disc has no box to measure */
-      const half = parseFloat(getComputedStyle(b.parentElement).width) / 2 || 16;
-      g.font = `800 ${getComputedStyle(b).fontSize} Digikala`;
-      const m = g.measureText(b.textContent);
+    phoneBox.querySelectorAll('.pc__ring b span, .pk-ring b span').forEach(sp => {
+      g.font = '800 16px Digikala';
+      const m = g.measureText(sp.textContent);
       const fa_ = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
       if (!(fa_ > 0)) return;
-      const inkY = fa_ - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-      const inkX = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
-      b.style.lineHeight = (fa_ + fd) + 'px';
-      b.style.top  = (half - inkY).toFixed(2) + 'px';
-      b.style.left = (half - inkX).toFixed(2) + 'px';
+      const inkMid = fa_ - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      sp.style.lineHeight = (fa_ + fd) + 'px';
+      sp.style.transform = `translateY(${((fa_ + fd) / 2 - inkMid).toFixed(2)}px)`;
     });
   }
   hcCentreRings();
@@ -3488,6 +3496,55 @@
   new MutationObserver(() => requestAnimationFrame(hcCentreRings))
     .observe(document.querySelector('.items-card'), { childList:true, subtree:true });
   document.getElementById('packStyle').addEventListener('change', e => { phoneBox.dataset.pack = e.target.value; });
+
+  /* Style 2's seals take turns: the seals fully in view turn one after the
+     other, in reading order (right → left, row by row), then the round starts
+     again from the first. Each turn is one soft clockwise revolution with a
+     slight swell, and a shimmer crosses the seal while it turns; the «×N»
+     never moves. While the pack sheet is open only its own seals take part. */
+  const SEAL_SPIN = 1200,      /* one revolution */
+        SEAL_NEXT = 700,       /* the next seal starts while this one lands */
+        SEAL_REST = 2600;      /* pause after the last seal of a round */
+  const sealSeen = new Set();
+  const sealIO = new IntersectionObserver(es => es.forEach(e => {
+    e.intersectionRatio > .98 ? sealSeen.add(e.target) : sealSeen.delete(e.target);
+  }), { threshold:[0, .98, 1] });
+  const sealWatch = () => phoneBox.querySelectorAll('.pc__ring').forEach(r => { if (!r._io){ r._io = 1; sealIO.observe(r); } });
+  sealWatch();
+  function sealsNow(){
+    const up = document.getElementById('up');
+    const scope = up && up.classList.contains('on') ? up : homeEl;
+    return [...scope.querySelectorAll('.pc__ring')].filter(r => sealSeen.has(r) && r.offsetParent);
+  }
+  function sealTurn(r){
+    const seal = r.querySelector('.pc__seal'), band = r.querySelector('.pc__shim i');
+    seal.animate([
+      { transform:'rotate(0deg) scale(1)' },
+      { transform:'rotate(160deg) scale(1.07)', offset:.45 },
+      { transform:'rotate(360deg) scale(1)' },
+    ], { duration:SEAL_SPIN, easing:'cubic-bezier(.45,0,.2,1)' });
+    band.animate([
+      { transform:'translateX(260%) skewX(-16deg)', opacity:0 },
+      { transform:'translateX(120%) skewX(-16deg)', opacity:1, offset:.3 },
+      { transform:'translateX(-20%) skewX(-16deg)', opacity:1, offset:.7 },
+      { transform:'translateX(-160%) skewX(-16deg)', opacity:0 },
+    ], { duration:800, delay:220, easing:'cubic-bezier(.4,0,.2,1)' });
+  }
+  let sealLast = null;
+  (function sealLoop(){
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches){ setTimeout(sealLoop, 2000); return; }
+    sealWatch();
+    const list = sealsNow();
+    if (!list.length){ sealLast = null; setTimeout(sealLoop, 800); return; }
+    /* the next seal after the last one that turned, in document order */
+    let next = sealLast && list.find(r => sealLast.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (!next) next = list[0];
+    sealTurn(next);
+    sealLast = next;
+    const more = list.some(r => next.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (!more) sealLast = null;
+    setTimeout(sealLoop, more ? SEAL_NEXT : SEAL_SPIN + SEAL_REST);
+  })();
 
   /* the float counter's three looks: add → open → (after a pause) compact */
   const HC_IDLE = 2600, HC_MAX = 99;   /* the cart's own stepper bound */
