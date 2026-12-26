@@ -2497,7 +2497,7 @@
             </div>
             <div class="alt-info">
               <p class="alt-save"><span class="fx-profit" dir="rtl" data-text="${fa(a.save)} تومان سود کن!">${fa(a.save)} تومان سود کن!</span>${SAVE12_SVG}</p>
-              <p class="alt-unit" dir="rtl">هر ${a.mixed ? 'پک' : 'عدد'} ${fa(a.unit)}</p>
+              <p class="alt-unit" dir="rtl">هر عدد ${fa(a.unit)}</p>
             </div>
           </div>
         </div>
@@ -2653,12 +2653,12 @@
       '</span>');
     host.classList.add('live');
   }
-  /* The cart makes one suggestion, once: whatever is in it, one line is offered
-     a slightly bigger, cheaper-per-piece pack of itself (hcOffer). Swapping or
+  /* The cart makes one suggestion, once: one line that is not a value pack
+     already is offered a small, cheaper-per-piece pack of itself (hcOffer). Swapping or
      ✕ answers it, and nothing else is suggested for the rest of the order; left
      unanswered, the same line has it again when the cart is reopened. Of the
      lines, one that is on screen comes first, then one whose pack is a real one
-     from production, then a single before a pack, then the larger discount. */
+     from production, then the larger discount. */
   function pickOffer(){
     const bar = document.getElementById('fab').getBoundingClientRect().top;
     let best = null;
@@ -2667,8 +2667,7 @@
       const to = window.hcOffer(l.id, l.qty, id => !!lineOf(id));
       if (!to) continue;
       const r = lineEl(l.id).getBoundingClientRect();
-      const rank = (r.top > 0 && r.bottom < bar - 40 ? 1e4 : 0) + (to.startsWith('x:') ? 0 : 1e3)
-                 + (hcProduct(l.id).pack ? 0 : 100) + offPct(hcProduct(to));
+      const rank = (r.top > 0 && r.bottom < bar - 40 ? 1e4 : 0) + (to.startsWith('x:') ? 0 : 1e3) + offPct(hcProduct(to));
       if (!best || rank > best.rank) best = { id:l.id, to, rank };
     }
     return best;
@@ -4180,40 +4179,32 @@
   /* a line's product: a pack from the sheet, or the home card «section-index» */
   const HC_BY_ID = { ...HC_UP };
   HC_SECTIONS.forEach((sec, si) => sec.products.forEach((p, pi) => { HC_BY_ID[p.id || si + '-' + pi] = p; }));
-  /* A product's family: the single and every pack of it. A pack with no single
-     on the shelves, or a mixed pack, heads its own. */
-  const HC_HEAD = {};                      // pack id → the single it belongs to
-  for (const id in HC_BY_ID) for (const n in HC_BY_ID[id].packs || {}) HC_HEAD[HC_BY_ID[id].packs[n]] = id;
-  function hcFamily(id){
-    const m = /^x:(.+):(\d+)$/.exec(id), head = m ? m[1] : HC_HEAD[id] || id, p = HC_BY_ID[head];
-    return { head, p, first: p.pack || 1, unit: (p.was || p.price) / (p.pack || 1),
-             packs: p.pack ? { [p.pack]: head } : p.packs || {} };
-  }
-  /* Where production has no pack that size, one is made: `was` is the count ×
-     the single, and the discount is about what production gives that size, always better than the family's smaller packs. */
-  const HC_OFF = { 2:10, 3:14, 4:17 };
+  /* Where production has no pack of a product, one is made (`x:<id>:<count>`):
+     `was` is the count × the single, and the discount is about what production
+     gives that size, always better than the single's own and a smaller pack's. */
+  const HC_OFF = { 2:10, 3:14 };
   function hcMade(id){
-    const { p, unit, packs } = hcFamily(id), n = +id.split(':')[2];
-    /* each step up from a real price takes two more points off */
+    const [, base, count] = /^x:(.+):(\d+)$/.exec(id), n = +count, p = HC_BY_ID[base], packs = p.packs || {};
     const step = k => Math.log2(n / k) * 2 + 2;
-    let off = Math.max(HC_OFF[n], p.was ? offPct(p) + step(p.pack || 1) : 0);
+    let off = Math.max(HC_OFF[n], p.was ? offPct(p) + step(1) : 0);
     for (const k in packs) if (+k < n) off = Math.max(off, offPct(HC_BY_ID[packs[k]]) + step(k));
-    const was = Math.round(unit * n);
-    return { img: p.img, title: p.sup ? `${p.title} ${p.sup}` : p.title, pack: n, mixed: !!p.deal,
+    const was = (p.was || p.price) * n;
+    return { img: p.img, title: p.sup ? `${p.title} ${p.sup}` : p.title, pack: n,
              was, price: Math.round(was * (1 - Math.min(off, 45) / 100) / 100) * 100 };
   }
   const hcProduct = id => HC_BY_ID[id] || (HC_BY_ID[id] = hcMade(id));
-  /* What a line can be replaced with. Packs stay household-sized: a single goes
-     to two or three, a pack one or two up, never past four. The size that adds
-     the fewest extra pieces to what is already in the basket wins, the larger
+  /* What a line can be replaced with: its pack of two or three. A line that is a
+     value pack already, by count or mixed, is never offered another. The size
+     that adds the fewest extra pieces to what is in the basket wins, the larger
      of two that fit equally; `taken` skips a pack that is its own line. */
   window.hcOffer = (id, qty, taken) => {
-    const { head, packs } = hcFamily(id), size = hcProduct(id).pack || 1, pieces = qty * size;
+    const p = hcProduct(id);
+    if (p.pack || p.deal) return null;
     let best = null;
-    for (const n of size > 1 ? [3, 4] : [2, 3]){
-      const to = packs[n] || `x:${head}:${n}`;
-      if (n <= size || taken(to)) continue;
-      const extra = Math.ceil(pieces / n) * n - pieces;
+    for (const n of [2, 3]){
+      const to = (p.packs || {})[n] || `x:${id}:${n}`;
+      if (taken(to)) continue;
+      const extra = Math.ceil(qty / n) * n - qty;
       if (!best || extra <= best.extra) best = { to, extra };
     }
     return best && best.to;
