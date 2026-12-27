@@ -2020,12 +2020,11 @@
   .pdp__tags{ display:flex; align-items:center; gap:4px; margin-top:12px; }
   .pdp__off{ position:static; }
   .pdp__off[hidden]{ display:none; }
-  /* no packs: the shot, no choices, and no empty line under the price */
+  /* no packs: the shot, no choices */
   .pdp--plain .pdp__h, .pdp--plain .pdp__opts{ display:none; }
   .pdp--plain .pdp__scroll{ padding-bottom:16px; }
   .pdp__img{ display:block; margin:0 auto; width:240px; height:240px; object-fit:contain; }
   @supports (height:1cqh){ .pdp__img{ width:clamp(120px, calc(100cqh - 340px), 256px); height:clamp(120px, calc(100cqh - 340px), 256px); } }
-  .pdp--plain:not(.is-pack) .up-pf{ display:none; }
   .pdp__title{ margin:8px 0 0; font-size:15px; line-height:24px; font-weight:700; text-align:right; }
   .pdp__desc{ margin:4px 0 0; font-size:13px; line-height:20px; color:#737373; text-align:right; }
   .pdp__h{ margin:16px 0 0; font-size:19px; line-height:30px; font-weight:700; text-align:right; }
@@ -2043,7 +2042,9 @@
     box-shadow:inset 0 0 0 1px #EFEEEB; }
   .pdp-o__m img{ position:absolute; inset:16px; width:88px; height:88px; object-fit:contain; pointer-events:none; }
   .pdp-o .pc__ring{ right:10px; top:10px; }
-  .pdp-o__t{ margin-top:8px; padding-right:8px; font-size:13px; line-height:20px; font-weight:500; white-space:nowrap; }
+  .pdp-o__t{ margin:8px 8px 0; height:40px; font-size:13px; line-height:20px; font-weight:400;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .pdp-o__s{ margin:4px 8px 0; font-size:12px; line-height:20px; font-weight:500; color:#007f46; white-space:nowrap; }
   .pdp-o .price{ padding:0 8px; margin-top:8px; }
   /* a product with packs: no photo of its own, the choices have it. As jet-home's
      «انتخاب تعداد» sheet: at the bottom, 8 in, concentric with the frame; the
@@ -2053,41 +2054,46 @@
   .pdp--pick .pdp__img, .pdp--pick .pdp__tags, .pdp--pick .pdp__desc{ display:none; }
   .pdp--pick .pdp__title{ margin:0 0 0 60px; min-height:44px; padding:6px 0; font-size:17px; line-height:26px; font-weight:400; }
   .pdp--pick .pdp__h{ margin-top:20px; }
-  /* nothing saved: its line closes and everything above comes down */
-  .pdp--pick .up__priceRow{ gap:0; }
-  .pdp--pick .up-pf{ height:0; transition:height .32s cubic-bezier(.32,.72,0,1), margin-top .32s cubic-bezier(.32,.72,0,1); }
-  .pdp--pick.is-pack .up-pf{ height:24px; margin-top:6px; }
-  .pdp--pick.is-set .up-pf{ transition:none; }
   /* one offer only (a mixed pack): no carousel, the two share the width */
   .pdp--two .pdp__row{ overflow:hidden; cursor:default; }
   .pdp--two .pdp__opts{ width:100%; }
   .pdp--two .pdp-o{ flex:1 1 0; width:auto; min-width:0; }
   .pdp--two .pdp-o__m{ height:auto; aspect-ratio:1; }
   .pdp--two .pdp-o__m img{ width:calc(100% - 32px); height:calc(100% - 32px); }
-  @container (max-width:350px){ .pdp--two .pdp-o__t{ font-size:12px; padding-right:4px; letter-spacing:-.2px; } }
   /* one ring that travels between the choices */
   .pdp__ring{ position:absolute; left:0; top:0; z-index:3; pointer-events:none; border-radius:28px;
     box-shadow:inset 0 0 0 2px #000, 0 4px 12px #00000014; transition:transform .42s cubic-bezier(.32,.72,0,1); }
 
   .pdp .up__foot{ flex:none; }
-  .pdp .up__priceRow{ padding:12px 16px 0; gap:6px; }
+  /* one line: the total, and what is saved opposite it at the left edge, so the
+     sheet is the same height with a saving and without */
+  .pdp .up__priceRow{ flex-direction:row; align-items:center; justify-content:space-between; gap:12px; height:36px; padding:12px 16px 0; }
+  .pdp .up__final{ flex:none; }
+  .pdp .up-pf{ flex:none; }
+  .pdp .up-pf__fx{ scale:.55; }          /* the sparkles have only the margin to fly in */
   /* the price wave means a discount: a chosen pack, or a product on sale */
   .pdp .up__hl{ opacity:0; transition:opacity .2s ease; }
   .pdp.is-pack .up__hl{ opacity:1; }
-  .pdp__fab{ display:flex; gap:8px; padding:12px 16px 16px; }
-  .pdp__qty{ flex:none; width:128px; height:48px; padding:0 6px; border-radius:999px; background:#f5f5f5;
-    box-shadow:inset 0 0 0 1px #d6d6d6; display:flex; align-items:center; justify-content:space-between; }
-  .pdp__qty button{ width:36px; height:44px; display:grid; place-items:center; color:#000; }
-  .pdp__qty button:active svg{ transform:scale(.86); }
-  .pdp__qty button svg{ width:24px; height:24px; transition:transform .14s ease-out; }
+  .pdp__fab{ display:flex; padding:16px; }
+  /* jet-home's .bs-counter: 138 × 52, a hairline edge and a light from the top.
+     At zero it folds away and the button has the whole width */
+  .pdp__qty{ position:relative; flex:none; width:138px; height:52px; margin-left:16px; padding:0 16px; border-radius:999px; background:#f5f5f5;
+    box-shadow:inset 0 4px 8px #ffffffb3, inset 0 0 0 .5px #d6d6d6; display:flex; align-items:center; justify-content:space-between;
+    transition:width .36s cubic-bezier(.32,.72,0,1), margin .36s cubic-bezier(.32,.72,0,1), padding .36s cubic-bezier(.32,.72,0,1), opacity .2s ease, visibility 0s; }
+  .pdp__qty button{ position:relative; flex:none; width:24px; height:24px; display:grid; place-items:center; color:#000; transition:transform .12s ease-out; }
+  .pdp__qty button::before{ content:''; position:absolute; inset:-14px -16px; }
+  .pdp__qty button:active:not(:disabled){ transform:scale(.88); }
+  .pdp__qty button svg{ width:24px; height:24px; }
   .pdp__qty button:disabled{ color:#bdbdbd; cursor:default; }
+  .pdp.is-zero .pdp__qty{ width:0; margin-left:0; padding:0; opacity:0; visibility:hidden; overflow:hidden;
+    transition-delay:0s, 0s, 0s, 0s, .2s; }
   .pdp__n{ --dg-h:24px; min-width:20px; display:flex; justify-content:center; direction:ltr; font-size:17px; line-height:24px; font-weight:500; }
-  .pdp .up__cart{ flex:1 1 0; width:auto; border-radius:999px; }
+  .pdp .up__cart{ flex:1 1 0; min-width:0; width:auto; height:52px; border-radius:999px; white-space:nowrap; }
   /* a home card that opens it */
   .pc--pdp{ cursor:pointer; }
   .pc--pdp .pc__thumb:focus:not(:focus-visible){ outline:none; }
   .pc--pdp .pc__thumb:focus-visible{ outline:2px solid #2f6bff; outline-offset:-2px; }
-  @media (prefers-reduced-motion: reduce){ .pdp__ring, .pdp--pick .up-pf{ transition:none; } }
+  @media (prefers-reduced-motion: reduce){ .pdp__ring, .pdp__qty, .pdp__qty button{ transition:none; } }
 </style>
 </head>
 <body>
@@ -3885,6 +3891,8 @@
       + `<button class="ctr__hit ctr__hit--plus" type="button" aria-label="افزودن به سبد"></button>`
       + `</div></div>`;
   }
+  /* «×N» as the badge has it, before a pack's name */
+  const hcTimes = n => `<bdi dir="ltr">×${fa(n)}</bdi> `;
   function hcCard(p, white, id){
     const off = p.was ? (p.off || offPct(p)) : 0;
     const price = p.was
@@ -3899,7 +3907,7 @@
       + `<div class="pc__media"><div class="pc__thumb">${p.pack ? stk(p.img, p.pack) : `<img src="${HC_IMG[p.img]}" alt="" draggable="false">`}</div>`
       + (off ? `<span class="pc__off">-${fa(off)} ٪</span>` : '')
       + hcCounter() + `</div>`
-      + `<div class="pc__text"><div><p class="pc__title">${p.pack && !p.bare ? `×${fa(p.pack)} ` : ''}${p.title}</p>${p.sup ? `<p class="pc__sup">${p.sup}</p>` : ''}</div>${price}</div>`
+      + `<div class="pc__text"><div><p class="pc__title">${p.pack && !p.bare ? hcTimes(p.pack) : ''}${p.title}</p>${p.sup ? `<p class="pc__sup">${p.sup}</p>` : ''}</div>${price}</div>`
       + `</article>`;
   }
   function hcSection(sec, si){
@@ -3942,7 +3950,7 @@
   };
   for (const id in HC_BULK){
     const p = HC_UP[id] || HC_SECTIONS.flatMap(s => s.products).find(p => p.id === id), t = HC_BULK[id];
-    p.packs = {};
+    p.packs = {}; p.full = t[3];
     HC_SIZES.forEach((n, i) => {
       const unit = Math.round(p.price * (1 - t[i] / 100) / 10) * 10;
       HC_UP[p.packs[n] = `${id}-${n}`] = { id:`${id}-${n}`, img:p.img, title:t[3], pack:n, price:unit * n, was:p.price * n };
@@ -4516,16 +4524,19 @@
     pdEl.querySelector('.pdp__tag').textContent = t[0];
     pdEl.querySelector('.pdp__title').textContent = p.sup ? `${p.title} - ${p.sup}` : p.title;
     pdEl.querySelector('.pdp__desc').textContent = t[1];
-    /* each card's price is what that choice costs, the whole pack */
-    const opt = (n, o, name) => `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`
+    /* the product's own name, a pack's with the badge's «×N» before it. Prices
+       and the saving here are of one piece; the whole order's are in the footer */
+    const one = (o, v) => Math.round(v / (o.pack || 1));
+    const opt = (n, o) => `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`
       + `<span class="pdp-o__m">${o.pack ? stk(o.img, o.pack) : `<img src="${HC_IMG[o.img]}" alt="" draggable="false">`}`
       + (n !== 1 ? `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(o.pack || 'deal')}</span><span class="pc__off">-${fa(offPct(o))} ٪</span>` : '') + `</span>`
-      + `<span class="pdp-o__t">${name}</span>`
-      + (n !== 1 ? `<span class="price has-was"><span class="price-main">${money(o.price)}</span><span class="price-was">${fa(o.was)}</span></span>`
+      + `<span class="pdp-o__t">${o.pack ? hcTimes(o.pack) : ''}${o.full || o.title}</span>`
+      + (n !== 1 ? `<span class="price has-was"><span class="price-main">${money(one(o, o.price))}</span><span class="price-was">${fa(one(o, o.was))}</span></span>`
+                   + `<span class="pdp-o__s">${fa(one(o, o.was) - one(o, o.price))} تومان سود</span>`
                  : `<span class="price"><span class="price-main">${money(o.price)}</span></span>`) + `</button>`;
     pdOpts.innerHTML = !pick ? ''
-      : (p.mix ? opt(1, p, 'فقط چیپس') + opt('mix', hcProduct(p.mix), hcProduct(p.mix).short)
-               : opt(1, p, 'خرید تکی') + Object.keys(p.packs).map(n => opt(+n, hcProduct(p.packs[n]), `پک ${fa(n)} تایی`)).join(''))
+      : (p.mix ? opt(1, p) + opt('mix', hcProduct(p.mix))
+               : opt(1, p) + Object.keys(p.packs).map(n => opt(+n, hcProduct(p.packs[n]))).join(''))
       + '<span class="pdp__ring" aria-hidden="true"></span>';
     hcCentreRings();
   }
@@ -4545,15 +4556,16 @@
   }
   ['pointerdown', 'wheel', 'touchstart'].forEach(ev => pdRow.addEventListener(ev, () => cancelAnimationFrame(pdRowRaf), { passive:true }));
   function pdSet(q, first, mix = pdMix){
-    q = Math.max(1, Math.min(HC_MAX, q));
+    q = Math.max(0, Math.min(HC_MAX, q));
     if (!first && q === pdQ && mix === pdMix) return;
     const prev = pdNow, dir = Math.sign(q - pdQ), was = pdQ;
-    pdQ = q; pdMix = mix; pdNow = pdPlan(pdBase, q, mix);
-    if (first){ pdN.innerHTML = digitCells(fa(q)); pdN.dataset.dgValue = fa(q); }
-    else if (was !== q) rollDigits(pdN, fa(was), fa(q), dir);
+    pdQ = q; pdMix = mix; pdNow = pdPlan(pdBase, q || 1, mix);
+    /* zero: the counter is gone, and the button adds one of what is chosen */
+    pdEl.classList.toggle('is-zero', !q);
+    if (first || !was){ pdN.innerHTML = digitCells(fa(q)); pdN.dataset.dgValue = fa(q); }
+    else if (was !== q && q) rollDigits(pdN, fa(was), fa(q), dir);
     /* at one, − is the bin when the product is in the basket, as in the cart */
-    const bin = q === 1 && pdHave > 0;
-    pdMinus.disabled = q <= 1 && !bin;
+    const bin = q <= 1 && pdHave > 0;
     if (first || pdMinus._bin !== bin){ pdMinus._bin = bin; pdMinus.innerHTML = bin ? BIN_SVG : PD_MINUS; pdMinus.setAttribute('aria-label', bin ? 'حذف از سبد' : 'کاهش'); }
     pdEl.querySelector('[data-pd="plus"]').disabled = q >= HC_MAX;
     /* the card that goes with this count */
@@ -4572,9 +4584,7 @@
     if (first){ pdTot.innerHTML = digitCells(to); pdTot.dataset.dgValue = to; }
     else rollDigits(pdTot, fa(prev.price), to, Math.sign(pdNow.price - prev.price));
     const save = pdNow.was - pdNow.price;
-    pdEl.classList.toggle('is-set', !!first);          /* opening: at its height at once */
     pdEl.classList.toggle('is-pack', save > 0);
-    if (first) pdSheet.offsetHeight;
     if (first || save !== prev.was - prev.price) upProfit(save, first ? .7 : .15, pdPf);
     if (first || prev.n !== pdNow.n) sealKick(first ? 900 : 480);
   }
@@ -4659,28 +4669,38 @@
     if (pdEl.contains(document.activeElement)) document.activeElement.blur();
     pdMove(false, () => { sealKick(600); if (done) done(); });
   }
-  /* The product's lines become the one this count means (`o`; null takes it out),
-     in the place its first line had. */
+  /* The product's lines become the one this count means, `o`, in the place its
+     first line had. */
   function pdCommit(o){
     const base = pdBase;
     closePdp(() => {
-      const first = !basket.length, at = basket.findIndex(l => pdIds(base).includes(l.id)), was = o && lineOf(o.id);
+      const first = !basket.length, at = basket.findIndex(l => pdIds(base).includes(l.id)), was = lineOf(o.id);
       if (was && was.qty === o.k && pdIds(base).every(id => id === o.id || !lineOf(id))) return;    // nothing changed
-      pdIds(base).forEach(id => { if (!o || id !== o.id) setLine(id, 0); });
-      if (o) setLine(o.id, o.k, at < 0 ? undefined : at);
-      window.hcFromCart(base, o ? o.k : 0);
+      pdIds(base).forEach(id => { if (id !== o.id) setLine(id, 0); });
+      setLine(o.id, o.k, at < 0 ? undefined : at);
+      window.hcFromCart(base, o.k);
       pushBasket();
-      if (o && o.n !== 1) setTimeout(() => playPack(`با ${o.k > 1 ? fa(o.k) + ' ' : ''}پک ${PD_NAME[o.n] || hcProduct(o.id).short} ${fa(o.was - o.price)} تومان سود کردی!`), first ? 620 : 0);
+      if (o.n !== 1) setTimeout(() => playPack(`با ${o.k > 1 ? fa(o.k) + ' ' : ''}پک ${PD_NAME[o.n] || hcProduct(o.id).short} ${fa(o.was - o.price)} تومان سود کردی!`), first ? 620 : 0);
     });
+  }
+  /* the bin: out of the basket at once, and the page stays, at zero */
+  function pdDrop(){
+    pdIds(pdBase).forEach(id => setLine(id, 0));
+    window.hcFromCart(pdBase, 0);
+    pushBasket();
+    pdHave = 0; pdKeep = null;
+    pdEl.querySelector('.up__cart').textContent = 'افزودن به سبد';
+    pdSet(0);
+    pdSheet.focus({ preventScroll:true });
   }
   pdEl.addEventListener('click', e => {
     if (!pdEl.classList.contains('on')) return;
     const o = e.target.closest('.pdp-o');
     /* a pack by count is its count; between one and a mixed pack the count stays */
-    if (o){ if (hcProduct(pdBase).mix) pdSet(pdQ, false, o.dataset.n === 'mix'); else pdSet(+o.dataset.n); return; }
+    if (o){ if (hcProduct(pdBase).mix) pdSet(pdQ || 1, false, o.dataset.n === 'mix'); else pdSet(+o.dataset.n); return; }
     const b = e.target.closest('[data-pd]'); if (!b) return;
     ({ close: () => closePdp(), add: () => pdCommit(pdNow), plus: () => pdSet(pdQ + 1),
-       minus: () => pdMinus._bin ? pdCommit(null) : pdSet(pdQ - 1) })[b.dataset.pd]();
+       minus: () => pdMinus._bin ? pdDrop() : pdSet(pdQ - 1) })[b.dataset.pd]();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdp(); });
   /* the home cards that open it, by their photo or their text */
