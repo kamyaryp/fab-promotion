@@ -4380,9 +4380,9 @@
   homeEl.addEventListener('click', e => {
     const hit = e.target.closest('.ctr__hit'); if (!hit) return;
     const c = hit.closest('.ctr'), q = c._q || 0;
-    /* a product with packs, by count or mixed, is counted in its own page: + adds
-       it and opens the page, the red amount only opens it */
-    if (pdPacked(c.closest('.pc').dataset.id)){ openPdp(c.closest('.pc'), !q); return; }
+    /* a product with packs, by count or mixed, is chosen and counted in its own
+       page: + and the red amount only open it, nothing is added on the way */
+    if (pdPacked(c.closest('.pc').dataset.id)){ openPdp(c.closest('.pc')); return; }
     if (hit.classList.contains('ctr__hit--plus')){
       if (c.classList.contains('compact')){ ctrSet(c, q, 0); return; }
       if (q >= HC_MAX) return;
@@ -4730,9 +4730,8 @@
     step(t0);
   }
   /* On the card's own product, with what the basket has of it (a product that is
-     there only as a pack opens on that pack). `add`: the card's + was tapped, and
-     one is added on the way */
-  function openPdp(card, add){
+     there only as a pack opens on that pack) */
+  function openPdp(card){
     if (pdEl.classList.contains('show')) return;
     const id = card.dataset.id, base = PD_BASE[id].base, p = hcProduct(base);
     pdCard = card; pdBase = base; pdNow = null; pdHad = pdLines();
@@ -4740,7 +4739,6 @@
     let n = id !== base ? all.find(n => pdId(n) === id) : all.find(n => lineOf(pdId(n))) || '1';
     pdBuild(base);
     pdEl.querySelector('.pdp__scroll').scrollTop = 0;
-    if (add) pdAdd(n);
     if (pdLinked() && pdPieces(base)) n = pdCardOf();
     pdSet(n, true);
     pdEl.setAttribute('aria-hidden', 'false');
