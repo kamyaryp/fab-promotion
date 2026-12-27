@@ -2066,9 +2066,10 @@
     .up-pf__sl{ animation:none; color:var(--pc); } .up-pf__fx{ display:none; } .up__sheet{ transition:none; }
   }
 
-  /* ---- product details (PDP) for a product that has «×N» packs ----
-     jet-home's floating product card (342 wide, r24, the library close), with
-     the ways to buy it inside: «خرید تکی» and one card per pack. The counter
+  /* ---- product details (PDP) ----
+     jet-home's floating product card (342 wide, r24, the library close). For a
+     product with «×N» packs the ways to buy it are inside: «خرید تکی» and one
+     card per pack. The counter
      beside the button and the cards are one choice — see pdPlan(). It grows out
      of the card that was tapped and folds back into it. */
   #pdp{ position:absolute; inset:0; z-index:61; direction:rtl; color:#000; overflow:hidden;
@@ -2079,8 +2080,9 @@
   .pdp__sheet{
     position:relative; z-index:2; width:min(342px, calc(100% - 32px)); max-height:calc(100% - 32px);
     display:flex; flex-direction:column; background:#fff; border-radius:24px; overflow:hidden; outline:none;
-    transform-origin:0 0;
+    transform-origin:0 0; will-change:transform, opacity;
   }
+  .pdp .up__scrim{ transition:none; }
   .pdp__ghost{ position:absolute; left:0; top:0; z-index:3; pointer-events:none; transform-origin:0 0; border-radius:24px; overflow:hidden; background:#fff; }
   .pdp__ghost .pc{ margin:0; }
   .pdp__scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:16px 16px 0; }
@@ -2088,8 +2090,17 @@
   /* the shot gives way on a short phone, so the choices stay in view */
   .pdp__img{ display:block; margin:0 auto; width:180px; height:180px; object-fit:contain; }
   @supports (height:1cqh){ .pdp__img{ width:clamp(88px, calc(100cqh - 556px), 200px); height:clamp(88px, calc(100cqh - 556px), 200px); } }
-  .pdp__tag{ display:inline-flex; align-items:center; height:20px; margin:12px 0 0; padding:0 6px; border-radius:6px;
+  .pdp__tag{ display:inline-flex; align-items:center; height:20px; padding:0 6px; border-radius:6px;
     background:#e8e8e8; color:#525252; font-size:11px; line-height:16px; font-weight:500; }
+  .pdp__tags{ display:flex; align-items:center; gap:4px; margin-top:12px; }
+  .pdp__off{ position:static; }
+  .pdp__off[hidden]{ display:none; }
+  /* no packs: no choices, a larger shot, and no empty line under the price */
+  .pdp--plain .pdp__h, .pdp--plain .pdp__opts{ display:none; }
+  .pdp--plain .pdp__scroll{ padding-bottom:16px; }
+  .pdp--plain .pdp__img{ width:240px; height:240px; }
+  @supports (height:1cqh){ .pdp--plain .pdp__img{ width:clamp(120px, calc(100cqh - 340px), 256px); height:clamp(120px, calc(100cqh - 340px), 256px); } }
+  .pdp--plain:not(.is-pack) .up-pf{ display:none; }
   .pdp__title{ margin:8px 0 0; font-size:15px; line-height:24px; font-weight:700; text-align:right; }
   .pdp__desc{ margin:4px 0 0; font-size:13px; line-height:20px; color:#737373; text-align:right; }
   .pdp__h{ margin:16px 0 0; font-size:15px; line-height:24px; font-weight:700; text-align:right; }
@@ -2115,7 +2126,7 @@
 
   .pdp .up__foot{ flex:none; }
   .pdp .up__priceRow{ padding:12px 16px 0; gap:6px; }
-  /* the price wave means a discount: only while a pack is chosen */
+  /* the price wave means a discount: a chosen pack, or a product on sale */
   .pdp .up__hl{ opacity:0; transition:opacity .2s ease; }
   .pdp.is-pack .up__hl{ opacity:1; }
   .pdp__fab{ display:flex; gap:8px; padding:12px 16px 16px; }
@@ -4457,9 +4468,11 @@
     pushBasket();
   });
 
-  /* ======================= product details, with packs =======================
-     Tapping a product that has «×N» packs (or its first +) opens it; tapping one
-     of those packs on «پک‌های به‌صرفه» opens the same product on that pack. */
+  /* ======================= product details =======================
+     Tapping any product opens it. One that has «×N» packs shows them as choices
+     (its first + opens it too), and tapping one of those packs on «پک‌های
+     به‌صرفه» opens the same product on that pack. Every other product has the
+     plain page: its price, the counter and the button. */
   const PD_TEXT = {
     can:    ['کنسرو', 'تن ماهی در روغن، آمادهٔ مصرف؛ مناسب سالاد، ساندویچ و پلو. در جای خشک و خنک نگهداری شود.'],
     chips:  ['تنقلات', 'چیپس سیب‌زمینی ترد با طعم نمک؛ برای میان‌وعده و دورهمی. دور از نور مستقیم نگهداری شود.'],
@@ -4477,13 +4490,84 @@
     ave:    ['بهداشتی', 'مایع دستشویی کرمی برای شست‌وشوی روزانهٔ دست. دور از دسترس کودکان نگهداری شود.'],
     star:   ['نوشیدنی', 'نوشیدنی انرژی‌زای گازدار. خنک سرو شود؛ برای کودکان و زنان باردار مناسب نیست.'],
     persil: ['شوینده', 'پودر ماشین لباسشویی برای شست‌وشوی روزانه. دور از دسترس کودکان نگهداری شود.'],
+    /* products without packs have no id of their own: by their photo's name */
+    'kharbar-18': ['خواربار', 'ماکارونی فرمی برای پخت روزانه و سالاد ماکارونی. در جای خشک و خنک نگهداری شود.'],
+    'rice': ['خواربار', 'برنج ایرانی معطر، مناسب پلو و چلو. در جای خشک و خنک، دور از رطوبت نگهداری شود.'],
+    'kharbar-19': ['خواربار', 'روغن مایع مخصوص سرخ کردن. دور از نور مستقیم و در جای خنک نگهداری شود.'],
+    'adas': ['خواربار', 'عدس بسته‌بندی، مناسب عدس‌پلو، عدسی و سوپ. در جای خشک و خنک نگهداری شود.'],
+    'zorrat': ['کنسرو', 'ذرت شیرین آمادهٔ مصرف برای سالاد، پیتزا و میان‌وعده. بعد از باز شدن در یخچال بماند.'],
+    'ketchup': ['چاشنی', 'سس گوجه فرنگی، همراه ساندویچ، پیتزا و سیب‌زمینی. بعد از باز شدن در یخچال بماند.'],
+    'mayo': ['چاشنی', 'سس مایونز برای سالاد و ساندویچ. بعد از باز شدن در یخچال نگهداری شود.'],
+    'chipcrunch': ['پک به‌صرفه', 'چیپس ساده و کرانچی پنیری در یک پک، ارزان‌تر از خرید جداگانه؛ مناسب دورهمی.'],
+    'popcrunch': ['پک به‌صرفه', 'پاپ‌کورن پنیری و کرانچی در یک پک، ارزان‌تر از خرید جداگانه؛ مناسب تماشای فیلم.'],
+    'trio': ['پک به‌صرفه', 'چیپس، کرانچی و ماست موسیر در یک پک، ارزان‌تر از خرید جداگانه؛ مناسب دورهمی.'],
+    'labaniat-14': ['لبنیات', 'شیر کم‌چرب برای صبحانه و نوشیدن روزانه. در یخچال نگهداری شود.'],
+    'labaniat-15': ['لبنیات', 'پنیر یونانی برای صبحانه و سالاد. در یخچال نگهداری شود.'],
+    'labaniat-16': ['لبنیات', 'ماست پرچرب با بافت سفت، همراه غذا و میان‌وعده. در یخچال نگهداری شود.'],
+    'mihan': ['لبنیات', 'شیر پرچرب برای صبحانه و نوشیدن روزانه. در یخچال نگهداری شود.'],
+    'pegah': ['لبنیات', 'پنیر سفید برای صبحانه و عصرانه. در یخچال نگهداری شود.'],
+    'willi': ['لبنیات', 'پنیر خامه‌ای نرم برای صبحانه و ساندویچ. در یخچال نگهداری شود.'],
+    'mastset': ['لبنیات', 'ماست کم‌چرب در اندازهٔ خانواده، همراه غذا. در یخچال نگهداری شود.'],
+    'gelcheese': ['لبنیات', 'پنیر سفید برای صبحانه و عصرانه. در یخچال نگهداری شود.'],
+    'coke': ['نوشیدنی', 'نوشابهٔ گازدار در بطری خانواده، همراه غذا و دورهمی. خنک سرو شود.'],
+    'heyday': ['نوشیدنی', 'ماءالشعیر گازدار با طعم میوه‌های استوایی. خنک سرو شود.'],
+    'bundle-9': ['نوشیدنی', 'نکتار آناناس برای صبحانه و میان‌وعده. بعد از باز شدن در یخچال نگهداری شود.'],
+    'bundle-1': ['نوشیدنی', 'نوشیدنی انرژی‌زای گازدار. خنک سرو شود؛ برای کودکان و زنان باردار مناسب نیست.'],
+    'sunich200': ['نوشیدنی', 'آبمیوهٔ آناناس در اندازهٔ تک‌نفره، مناسب مدرسه و سفر. خنک سرو شود.'],
+    'alis': ['نوشیدنی', 'دوغ گازدار تخمیری، همراه کباب و پلو. در یخچال نگهداری و خنک سرو شود.'],
+    'newday': ['نوشیدنی', 'آب گازدار با طعم لیمو. خنک سرو شود.'],
+    'popmaz': ['تنقلات', 'پاپ‌کورن آماده با طعم پنیر؛ برای تماشای فیلم و میان‌وعده. در جای خشک نگهداری شود.'],
+    'fibora': ['بیسکویت', 'کراکر هفت‌غله، همراه پنیر یا به‌تنهایی برای میان‌وعده. در جای خشک نگهداری شود.'],
+    'fire': ['تنقلات', 'اسنک ذرت ترد با طعم تند و آتشین. در جای خشک و خنک نگهداری شود.'],
+    'saghe': ['بیسکویت', 'بیسکویت ساقه طلایی، همراه چای و میان‌وعده. در جای خشک نگهداری شود.'],
+    'his': ['شکلات', 'ویفر با روکش شکلاتی برای میان‌وعده. در جای خشک و خنک نگهداری شود.'],
+    'badam': ['تنقلات', 'بادام‌زمینی نمکی برای میان‌وعده و دورهمی. در جای خشک و خنک نگهداری شود.'],
+    'bundle-2': ['تنقلات', 'پاستیل نواری با طعم ترش. در جای خشک و خنک نگهداری شود.'],
+    'shoniz': ['شکلات', 'شکلات تلخ تخته‌ای، همراه قهوه و میان‌وعده. در جای خشک و خنک نگهداری شود.'],
+    'toast': ['نان', 'نان تست سفید برای صبحانه و ساندویچ. بعد از باز شدن، در بسته را محکم ببندید.'],
+    'jam': ['صبحانه', 'مربای آلبالو برای صبحانه و عصرانه. بعد از باز شدن در یخچال نگهداری شود.'],
+    'sayro': ['صبحانه', 'شکلات صبحانهٔ فندقی، مناسب نان و پنکیک. در جای خشک و خنک نگهداری شود.'],
+    'honey': ['صبحانه', 'عسل برای صبحانه و نوشیدنی گرم. در دمای محیط و دور از نور نگهداری شود.'],
+    'tea': ['نوشیدنی گرم', 'چای کیسه‌ای معطر ارل‌گری. در جای خشک و در بستهٔ دربسته نگهداری شود.'],
+    'pb': ['صبحانه', 'کرهٔ بادام‌زمینی برای صبحانه و میان‌وعده. در جای خشک و خنک نگهداری شود.'],
+    'halva': ['صبحانه', 'حلوا ارده سنتی برای صبحانه و عصرانه. در جای خشک و خنک نگهداری شود.'],
+    'flakes': ['صبحانه', 'غلات صبحانه، همراه شیر یا ماست. بعد از باز شدن، در بسته را محکم ببندید.'],
+    'ardeh': ['صبحانه', 'ارده برای صبحانه، همراه شیره یا عسل. پیش از مصرف خوب هم بزنید.'],
+    'banana': ['میوه', 'موز تازه برای میان‌وعده و اسموتی. در دمای محیط نگهداری شود.'],
+    'apple': ['میوه', 'سیب زرد تازه برای میان‌وعده و آبمیوه. در یخچال نگهداری شود.'],
+    'cucumber': ['سبزیجات', 'خیار گلخانه‌ای تازه برای سالاد و میان‌وعده. در یخچال نگهداری شود.'],
+    'tomato': ['سبزیجات', 'گوجه فرنگی تازه برای سالاد و پخت‌وپز. در جای خنک نگهداری شود.'],
+    'orange': ['میوه', 'پرتقال تامسون برای میان‌وعده و آبمیوه. در جای خنک نگهداری شود.'],
+    'potato': ['سبزیجات', 'سیب‌زمینی تازه برای سرخ کردن و پخت‌وپز. در جای خشک و تاریک نگهداری شود.'],
+    'onion': ['سبزیجات', 'پیاز زرد برای پخت‌وپز روزانه. در جای خشک و خنک نگهداری شود.'],
+    'lime': ['میوه', 'لیمو ترش تازه برای سالاد، غذا و نوشیدنی. در یخچال نگهداری شود.'],
+    'carrot': ['سبزیجات', 'هویج تازه برای سالاد، سوپ و آبمیوه. در یخچال نگهداری شود.'],
+    'lettuce': ['سبزیجات', 'کاهو برای سالاد و ساندویچ. پیش از مصرف خوب بشویید و در یخچال نگه دارید.'],
+    'breast': ['پروتئین', 'سینهٔ مرغ بدون استخوان برای کباب و خوراک. در یخچال یا فریزر نگهداری شود.'],
+    'meat-21': ['پروتئین', 'گوشت گوسالهٔ خردشده برای انواع خورش. در یخچال یا فریزر نگهداری شود.'],
+    'thigh': ['پروتئین', 'ران مرغ بدون استخوان برای کباب و خوراک. در یخچال یا فریزر نگهداری شود.'],
+    'meat-22': ['پروتئین', 'ران گوسفندی بدون استخوان برای آبگوشت و خوراک. در یخچال یا فریزر نگهداری شود.'],
+    'burger': ['پروتئین', 'همبرگر آمادهٔ پخت برای ساندویچ. در فریزر نگهداری و کاملاً پخته مصرف شود.'],
+    'trout': ['پروتئین', 'ماهی قزل‌آلا برای کباب و سرخ کردن. در یخچال یا فریزر نگهداری شود.'],
+    'nugget': ['پروتئین', 'ناگت مرغ آمادهٔ پخت، مناسب شام سریع. در فریزر نگهداری و کاملاً پخته مصرف شود.'],
+    'shrimp': ['پروتئین', 'میگو مناسب میگوپلو و خوراک. در فریزر نگهداری و کاملاً پخته مصرف شود.'],
+    'meat-23': ['پروتئین', 'سردست گوساله بدون استخوان برای خورش و خوراک. در یخچال یا فریزر نگهداری شود.'],
+    'meat-24': ['پروتئین', 'فیلهٔ گوساله برای استیک و کباب. در یخچال یا فریزر نگهداری شود.'],
+    'golidish': ['شوینده', 'مایع ظرفشویی برای شست‌وشوی روزانهٔ ظرف‌ها. دور از دسترس کودکان نگهداری شود.'],
+    'clear': ['بهداشتی', 'شامپوی ضد شوره برای شست‌وشوی مو. از تماس با چشم خودداری شود.'],
+    'lux': ['بهداشتی', 'صابون برای شست‌وشوی روزانهٔ دست و بدن. در جای خشک نگهداری شود.'],
+    'avedish': ['شوینده', 'مایع ظرفشویی با رایحهٔ سیب و گلابی. دور از دسترس کودکان نگهداری شود.'],
+    'golrang': ['بهداشتی', 'شامپو برای شست‌وشوی روزانهٔ مو. از تماس با چشم خودداری شود.'],
+    'golnar': ['بهداشتی', 'صابون حمام در بستهٔ چندتایی. در جای خشک نگهداری شود.'],
+    'fulltime': ['بهداشتی', 'دستمال توالت نرم برای مصرف روزانه. در جای خشک نگهداری شود.'],
+    'finish': ['شوینده', 'جلادهندهٔ ظروف برای ماشین ظرفشویی. دور از دسترس کودکان نگهداری شود.'],
   };
   const PD_NAME = { 2:'دوتایی', 3:'سه‌تایی', 6:'شش‌تایی' };
   /* any card's id → { base, q }: the product itself, or the pack it is a pack of */
   const PD_BASE = {};
   Object.keys(HC_BY_ID).forEach(id => {
-    const packs = HC_BY_ID[id].packs; if (!packs) return;
-    PD_BASE[id] = { base:id, q:1 };
+    const packs = HC_BY_ID[id].packs || {};
+    if (!PD_BASE[id]) PD_BASE[id] = { base:id, q:1 };
     for (const n in packs) PD_BASE[packs[n]] = { base:id, q:+n };
   });
   /* What a count means. A pack is defined at its own count, so a count that is
@@ -4491,8 +4575,8 @@
      every other one as singles (۱, ۲, ۴, ۵ …). The largest pack that fits wins. */
   function pdPlan(base, q){
     const p = hcProduct(base);
-    const n = Object.keys(p.packs).map(Number).sort((a, b) => b - a).find(n => q % n === 0);
-    if (!n) return { n:1, id:base, k:q, price:p.price * q, was:p.price * q };
+    const n = Object.keys(p.packs || {}).map(Number).sort((a, b) => b - a).find(n => q % n === 0);
+    if (!n) return { n:1, id:base, k:q, price:p.price * q, was:(p.was || p.price) * q };
     const id = p.packs[n], k = q / n, pk = hcProduct(id);
     return { n, id, k, price:pk.price * k, was:pk.was * k };
   }
@@ -4504,7 +4588,7 @@
       <section class="pdp__sheet" role="dialog" aria-modal="true" aria-labelledby="pdpTitle" tabindex="-1">
         <div class="pdp__scroll">
           <img class="pdp__img" alt="" draggable="false">
-          <span class="pdp__tag"></span>
+          <div class="pdp__tags"><span class="pc__off pdp__off" hidden></span><span class="pdp__tag"></span></div>
           <h1 class="pdp__title" id="pdpTitle"></h1>
           <p class="pdp__desc"></p>
           <h2 class="pdp__h">انتخاب تعداد</h2>
@@ -4536,7 +4620,10 @@
   let pdBase = null, pdQ = 1, pdCard = null, pdNow = null;
 
   function pdBuild(base){
-    const p = hcProduct(base), t = PD_TEXT[base];
+    const p = hcProduct(base), t = PD_TEXT[base] || PD_TEXT[p.img];
+    pdEl.classList.toggle('pdp--plain', !p.packs);
+    const off = pdEl.querySelector('.pdp__off');
+    off.hidden = !p.was; off.textContent = p.was ? `-${fa(offPct(p))} ٪` : '';
     pdEl.querySelector('.pdp__img').src = HC_IMG[p.img];
     pdEl.querySelector('.pdp__tag').textContent = t[0];
     pdEl.querySelector('.pdp__title').textContent = p.sup ? `${p.title} - ${p.sup}` : p.title;
@@ -4549,7 +4636,7 @@
       + `<span class="pdp-o__t">${n > 1 ? `پک ${fa(n)} تایی` : 'خرید تکی'}</span><span class="pdp-o__u">هر عدد</span>`
       + (n > 1 ? `<span class="price has-was"><span class="price-main">${money(Math.round(o.price / n))}</span><span class="price-was">${fa(Math.round(o.was / n))}</span></span>`
                : `<span class="price"><span class="price-main">${money(o.price)}</span></span>`) + `</button>`;
-    pdOpts.innerHTML = opt(1, p) + Object.keys(p.packs).map(n => opt(+n, hcProduct(p.packs[n]))).join('')
+    pdOpts.innerHTML = !p.packs ? '' : opt(1, p) + Object.keys(p.packs).map(n => opt(+n, hcProduct(p.packs[n]))).join('')
       + '<span class="pdp__ring" aria-hidden="true"></span>';
     hcCentreRings();
   }
@@ -4583,54 +4670,56 @@
   }
 
   /* the card ⇄ the modal: the sheet starts at the card's place and size, cut to
-     its shape, and grows to its own while the card's picture fades off it */
-  const PD_EASE = 'cubic-bezier(.22,.8,.25,1)';
-  let pdAnims = [], pdGhost = null;
+     its shape, and grows to its own while the card's picture fades off it. One
+     number drives it (pdV: 0 the card, 1 the modal), written every frame, as on
+     jet-home: Chrome now and then left the sheet unpainted after a WAAPI
+     clip-path animation, and turning back half-way is free this way. */
+  const pdGa = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+  let pdV = 0, pdRaf = 0, pdFrom = null, pdGhost = null;
   function pdRect(card){
-    const f = phoneBox.getBoundingClientRect(), c = card.getBoundingClientRect(), s = pdSheet, W = s.offsetWidth, H = s.offsetHeight;
-    const x = c.left - f.left - s.offsetLeft, y = c.top - f.top - s.offsetTop, k = c.width / W;
+    const f = phoneBox.getBoundingClientRect(), c = card.getBoundingClientRect(), s = pdSheet;
     /* off the side of the row, or scrolled away: no place to grow from */
     if (c.right < f.left + 24 || c.left > f.right - 24 || c.bottom < f.top + 24 || c.top > f.bottom - 24) return null;
-    return { x, y, k, W, H, w:c.width, h:c.height,
-      from:{ transform:`translate(${x}px, ${y}px) scale(${k})`, clipPath:`inset(0px 0px ${Math.max(0, H - c.height / k)}px 0px round ${24 / k}px)` } };
+    return { x:c.left - f.left, y:c.top - f.top, w:c.width, h:c.height, X:s.offsetLeft, Y:s.offsetTop, W:s.offsetWidth, H:s.offsetHeight };
   }
-  const PD_REST = { transform:'translate(0px, 0px) scale(1)', clipPath:'inset(0px 0px 0px 0px round 24px)' };
+  function pdPaint(){
+    const v = pdV, r = pdFrom, st = pdSheet.style;
+    pdScrim.style.opacity = Math.min(1, v * 1.4);
+    if (v === 1){ st.transform = st.clipPath = st.opacity = ''; if (pdGhost) pdGhost.style.opacity = 0; return; }
+    if (!r){ st.opacity = v; st.transform = `translateY(${24 * (1 - v)}px)`; st.clipPath = ''; return; }
+    const at = (a, b) => a + (b - a) * v, x = at(r.x, r.X), y = at(r.y, r.Y), w = at(r.w, r.W), k = w / r.W;
+    st.transform = `translate(${x - r.X}px, ${y - r.Y}px) scale(${k})`;
+    st.clipPath = `inset(0 0 ${Math.max(0, r.H - at(r.h, r.H) / k)}px 0 round ${24 / k}px)`;
+    st.opacity = pdGa(.1, .5, v);
+    if (pdGhost){
+      pdGhost.style.transform = `translate(${x}px, ${y}px) scale(${w / r.w})`;
+      pdGhost.style.opacity = 1 - pdGa(.12, .55, v);
+    }
+  }
   function pdMove(opening, done){
-    /* where it is now, so closing half-way through opening doesn't jump */
-    const cs = getComputedStyle(pdSheet);
-    const at = opening ? null : { transform: cs.transform === 'none' ? PD_REST.transform : cs.transform,
-      clipPath: cs.clipPath === 'none' ? PD_REST.clipPath : cs.clipPath, o: cs.opacity, s: getComputedStyle(pdScrim).opacity };
-    pdAnims.forEach(a => a.cancel()); pdAnims = [];
+    cancelAnimationFrame(pdRaf);
+    pdSheet.style.transform = '';
+    pdFrom = pdRect(pdCard);
     if (pdGhost){ pdGhost.remove(); pdGhost = null; }
-    const r = reduced ? null : pdRect(pdCard), ms = reduced ? 1 : opening ? 520 : 380;
-    const run = (el, kf, o) => { const a = el.animate(kf, { duration:ms, easing:PD_EASE, fill:'both', ...o }); pdAnims.push(a); return a; };
-    pdCard.style.visibility = r ? 'hidden' : '';
-    run(pdScrim, [{ opacity: opening ? 0 : at.s }, { opacity: opening ? 1 : 0 }], { easing:'ease' });
-    let main;
-    if (r){
+    if (pdFrom){
       pdGhost = document.createElement('div');
       pdGhost.className = 'pdp__ghost'; pdGhost.setAttribute('aria-hidden', 'true');
       const copy = pdCard.cloneNode(true); copy.style.visibility = 'visible'; copy.removeAttribute('data-id');
-      pdGhost.style.cssText = `width:${r.w}px;height:${r.h}px`;
+      pdGhost.style.cssText = `width:${pdFrom.w}px;height:${pdFrom.h}px`;
       pdGhost.appendChild(copy); pdEl.appendChild(pdGhost);
-      const gx = r.x + pdSheet.offsetLeft, gy = r.y + pdSheet.offsetTop;
-      const g0 = { transform:`translate(${gx}px, ${gy}px) scale(1)` },
-            g1 = { transform:`translate(${pdSheet.offsetLeft}px, ${pdSheet.offsetTop}px) scale(${1 / r.k})` };
-      run(pdGhost, opening ? [g0, g1] : [g1, g0]);
-      run(pdGhost, opening ? [{ opacity:1 }, { opacity:0, offset:.4 }, { opacity:0 }] : [{ opacity:0 }, { opacity:0, offset:.3 }, { opacity:1, offset:.8 }, { opacity:1 }], { easing:'linear' });
-      main = run(pdSheet, opening ? [r.from, PD_REST] : [{ transform:at.transform, clipPath:at.clipPath }, r.from]);
-      run(pdSheet, opening ? [{ opacity:0 }, { opacity:1, offset:.35 }, { opacity:1 }] : [{ opacity:at.o }, { opacity:at.o, offset:.4 }, { opacity:0 }], { easing:'linear' });
-    } else {
-      main = run(pdSheet, opening ? [{ opacity:0, transform:'translate(0px, 24px) scale(1)' }, { opacity:1, transform:PD_REST.transform }]
-                                  : [{ opacity:at.o, transform:at.transform }, { opacity:0, transform:'translate(0px, 24px) scale(1)' }]);
     }
-    main.onfinish = () => {
+    pdCard.style.visibility = pdFrom ? 'hidden' : '';
+    const v0 = pdV, v1 = opening ? 1 : 0, ms = reduced ? 0 : opening ? 600 : 440, t0 = performance.now();
+    const step = t => {
+      const p = ms ? Math.min(1, Math.max(0, t - t0) / ms) : 1;
+      pdV = p < 1 ? v0 + (v1 - v0) * (1 - Math.pow(1 - p, 4)) : v1;
+      pdPaint();
+      if (p < 1){ pdRaf = requestAnimationFrame(step); return; }
       if (pdGhost){ pdGhost.remove(); pdGhost = null; }
       if (!opening){ pdEl.classList.remove('show'); pdCard.style.visibility = ''; }
-      pdScrim.style.opacity = opening ? 1 : '';
-      pdAnims.forEach(a => a.cancel()); pdAnims = [];
       if (done) done();
     };
+    step(t0);
   }
   function openPdp(card, base, q){
     if (pdEl.classList.contains('show')) return;
