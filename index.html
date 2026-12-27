@@ -2735,18 +2735,22 @@
       if (o) openOffer(o.id, o.to);
     }, OFFER_DELAY);
   }
-  /* the stepper moved under an open offer: six cans want the pack of six */
+  /* the stepper moved under an open offer: six cans want the pack of six. When
+     there is nothing left to offer (a pack of it came back), the block closes */
   function refreshOffer(id){
     const el = openLine();
     if (!el || el.dataset.id !== id) return;
     const to = window.hcOffer(id, lineOf(id).qty, x => !!lineOf(x));
-    if (to && to !== el.dataset.to) openOffer(id, to);
+    if (!to){ closeOffer(el); offeredId = null; }
+    else if (to !== el.dataset.to) openOffer(id, to);
   }
   function offerAlternative(on){
     offersOn = on;
     clearTimeout(offerTimer);
     if (on){
-      if (offeredId && !lineOf(offeredId)) offeredId = null;     // its line is gone
+      /* its line is gone, or has its pack now: another line may have the offer */
+      const l = offeredId && lineOf(offeredId);
+      if (!l || !window.hcOffer(l.id, l.qty, id => !!lineOf(id))) offeredId = null;
       scheduleOffer();
       return;
     }
@@ -2932,6 +2936,7 @@
       setLine(id, qty, Math.min(at, basket.length));
       window.hcFromCart(id, qty);
       pushBasket();
+      if (openLine()) refreshOffer(openLine().dataset.id);
       scheduleOffer();
     });
   }
@@ -4298,9 +4303,10 @@
   }
   const hcProduct = id => HC_BY_ID[id] || (HC_BY_ID[id] = hcMade(id));
   /* What a line can be replaced with: a pack of itself. A line that is a
-     value pack already, by count or mixed, is never offered another. The size
+     value pack already, by count or mixed, is never offered another, and nor
+     is one that has a pack of itself in the basket beside it (`taken`). The size
      that adds the fewest extra pieces to what is in the basket wins, and one
-     pack that covers them all goes before several of a smaller one; `taken` skips a pack that is its own line. */
+     pack that covers them all goes before several of a smaller one. */
   window.hcOffer = (id, qty, taken) => {
     const p = hcProduct(id);
     if (p.pack || p.deal) return null;
@@ -4308,9 +4314,10 @@
     let best = null;
     /* a product with packs is offered those, the ones its page shows; for any
        other one a small pack is made up */
-    for (const n of p.packs ? Object.keys(p.packs).map(Number) : [2, 3]){
-      const to = p.packs ? p.packs[n] : `x:${id}:${n}`;
-      if (taken(to)) continue;
+    const sizes = p.packs ? Object.keys(p.packs).map(Number) : [2, 3], pack = n => p.packs ? p.packs[n] : `x:${id}:${n}`;
+    if (sizes.some(n => taken(pack(n)))) return null;
+    for (const n of sizes){
+      const to = pack(n);
       const extra = Math.ceil(qty / n) * n - qty + (n < qty ? 1e3 : 0);
       if (!best || extra <= best.extra) best = { to, extra };
     }
