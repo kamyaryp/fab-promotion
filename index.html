@@ -2004,7 +2004,8 @@
      Without packs: jet-home's floating product card (342 wide, r24, the library
      close), which grows out of the card that was tapped and folds back into it.
      With «×N» packs, or a mixed one: a bottom sheet of the ways to buy it. The
-     counter beside the button and the cards are one choice — see pdPlan(). */
+     cards choose what, and the counter is that choice's own line in the basket,
+     live — see pdSet(). */
   #pdp{ position:absolute; inset:0; z-index:61; direction:rtl; color:#000; overflow:hidden;
     display:flex; align-items:center; justify-content:center; container-type:size;
     visibility:hidden; pointer-events:none; }
@@ -4484,26 +4485,20 @@
     for (const n in packs) PD_BASE[packs[n]] = { base:id, q:+n };
     if (HC_BY_ID[id].mix) PD_BASE[HC_BY_ID[id].mix] = { base:id, q:1 };
   });
-  /* What a count means. A pack is its own count and nothing else: exactly ۴, ۶
-     or ۱۰ is that pack, every other count (۸ and ۱۲ too) is singles. */
-  /* A mixed pack («پک به‌صرفه», the product with something else) is not a count
-     of it: its card is chosen by hand (`mix`), and the counter counts whichever
-     of the two is chosen. */
-  function pdPlan(base, q, mix){
-    const p = hcProduct(base);
-    if (mix){ const m = hcProduct(p.mix); return { n:'mix', id:p.mix, k:q, price:m.price * q, was:m.was * q }; }
-    const id = (p.packs || {})[q];
-    if (!id) return { n:1, id:base, k:q, price:p.price * q, was:(p.was || p.price) * q };
-    const pk = hcProduct(id);
-    return { n:q, id, k:1, price:pk.price, was:pk.was };
+  /* A choice in the page is a product of its own: `n` is its card (1, the count of
+     a pack, or 'mix'), `q` how many of it are in the basket. The prices are for
+     those, or for one while there is none. */
+  const pdId = n => { const p = hcProduct(pdBase); return n === 'mix' ? p.mix : n === '1' ? pdBase : p.packs[n]; };
+  function pdPlan(n){
+    const id = pdId(n), p = hcProduct(id), q = (lineOf(id) || { qty:0 }).qty, k = q || 1;
+    return { n, id, q, price:p.price * k, was:(p.was || p.price) * k };
   }
 
   const PD_MINUS = HC_MINUS, PD_PLUS = HC_PLUS;
   const PD_X = '<svg viewBox="0 0 12 12" role="img" aria-label="ضربدر"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   /* In the basket a product and each of its packs are products of their own, with
-     their own lines: the page only ever adds, and the cart changes or removes.
-     The product's home card shows how many pieces there are of it in all, a
-     pack's card how many of that pack. */
+     their own lines. The product's home card shows how many pieces there are of
+     it in all, a pack's card how many of that pack. */
   const pdPacked = id => { const p = hcProduct(PD_BASE[id].base); return !!(p.packs || p.mix); };
   const pdIds = base => { const p = hcProduct(base); return [base, ...Object.values(p.packs || {}), ...(p.mix ? [p.mix] : [])]; };
   const pdPieces = base => pdIds(base).reduce((s, id) => { const l = lineOf(id); return s + (l ? l.qty * (hcProduct(id).pack || 1) : 0); }, 0);
@@ -4551,8 +4546,8 @@
     </div>`);
   const pdEl = document.getElementById('pdp'), pdSheet = pdEl.querySelector('.pdp__sheet'),
         pdScrim = pdEl.querySelector('.up__scrim'), pdTot = pdEl.querySelector('.up__tot'), pdPf = pdEl.querySelector('.up-pf'),
-        pdN = pdEl.querySelector('.pdp__n'), pdRow = pdEl.querySelector('.pdp__row'), pdOpts = pdEl.querySelector('.pdp__opts');
-  let pdBase = null, pdQ = 1, pdMix = false, pdCard = null, pdNow = null;
+        pdN = pdEl.querySelector('.pdp__n'), pdRow = pdEl.querySelector('.pdp__row'), pdOpts = pdEl.querySelector('.pdp__opts'), pdMinus = pdEl.querySelector('[data-pd="minus"]');
+  let pdBase = null, pdCard = null, pdNow = null, pdHad = {}, pdAddedAt = 0;
 
   function pdBuild(base){
     const p = hcProduct(base), t = PD_TEXT[base] || PD_TEXT[p.img];
@@ -4602,19 +4597,25 @@
     pdRowRaf = requestAnimationFrame(step);
   }
   ['pointerdown', 'wheel', 'touchstart'].forEach(ev => pdRow.addEventListener(ev, () => cancelAnimationFrame(pdRowRaf), { passive:true }));
-  function pdSet(q, first, mix = pdMix){
-    q = Math.max(0, Math.min(HC_MAX, q));
-    if (!first && q === pdQ && mix === pdMix) return;
-    const prev = pdNow, dir = Math.sign(q - pdQ), was = pdQ;
-    pdQ = q; pdMix = mix; pdNow = pdPlan(pdBase, q || 1, mix);
-    /* zero: the counter is gone, and the button adds one of what is chosen */
+  /* Show choice `n` as the basket has it. Not in the basket: no counter, and the
+     button has the whole width and adds one. In it: the counter is its line, and
+     the button goes to the basket. */
+  function pdSet(n, first){
+    const prev = pdNow, was = prev ? prev.q : 0;
+    pdNow = pdPlan(n);
+    const q = pdNow.q, qty = pdN.parentElement;
+    if (first) qty.style.transition = 'none';           /* opening: as it is, at once */
     pdEl.classList.toggle('is-zero', !q);
-    if (first || !was){ pdN.innerHTML = digitCells(fa(q)); pdN.dataset.dgValue = fa(q); }
-    else if (was !== q && q) rollDigits(pdN, fa(was), fa(q), dir);
+    if (first){ qty.offsetWidth; qty.style.transition = ''; }
+    if (q && (first || !was)){ pdN.innerHTML = digitCells(fa(q)); pdN.dataset.dgValue = fa(q); }
+    else if (q && was !== q) rollDigits(pdN, fa(was), fa(q), Math.sign(q - was));
+    pdEl.querySelector('.up__cart').textContent = q ? 'مشاهده سبد' : 'افزودن به سبد';
     pdEl.querySelector('[data-pd="plus"]').disabled = q >= HC_MAX;
-    /* the card that goes with this count */
+    /* at one, − is the bin, as in the cart */
+    const bin = q <= 1;
+    if (first || pdMinus._bin !== bin){ pdMinus._bin = bin; pdMinus.innerHTML = bin ? BIN_SVG : PD_MINUS; pdMinus.setAttribute('aria-label', bin ? 'حذف از سبد' : 'کاهش'); }
     pdOpts.querySelectorAll('.pdp-o').forEach(o => {
-      const on = o.dataset.n === String(pdNow.n);
+      const on = o.dataset.n === n;
       o.classList.toggle('is-sel', on); o.setAttribute('aria-pressed', on);
       if (!on) return;
       const r = pdOpts.querySelector('.pdp__ring').style;
@@ -4687,16 +4688,18 @@
     };
     step(t0);
   }
-  /* at one, whatever is in the basket; from a pack's card, on that pack */
+  /* on the card's own product; a product that is in the basket only as a pack
+     opens on that pack */
   function openPdp(card){
     if (pdEl.classList.contains('show')) return;
-    const id = card.dataset.id, base = PD_BASE[id].base;
-    const q = PD_BASE[id].q;
-    pdCard = card; pdBase = base; pdNow = null; pdQ = q;
-    const mix = hcProduct(base).mix; pdMix = !!mix && id === mix;
+    const id = card.dataset.id, base = PD_BASE[id].base, p = hcProduct(base);
+    pdCard = card; pdBase = base; pdNow = null;
+    const all = ['1', ...Object.keys(p.packs || {}), ...(p.mix ? ['mix'] : [])];
+    const n = id !== base ? all.find(n => pdId(n) === id) : all.find(n => lineOf(pdId(n))) || '1';
+    pdHad = Object.fromEntries(all.map(n => [n, pdPlan(n).q]));
     pdBuild(base);
     pdEl.querySelector('.pdp__scroll').scrollTop = 0;
-    pdSet(q, true);
+    pdSet(n, true);
     pdEl.setAttribute('aria-hidden', 'false');
     pdEl.classList.add('show', 'on');
     pdMove(true);
@@ -4707,29 +4710,37 @@
     pdEl.classList.remove('on');
     pdEl.setAttribute('aria-hidden', 'true');
     if (pdEl.contains(document.activeElement)) document.activeElement.blur();
-    pdMove(false, () => { sealKick(600); if (done) done(); });
+    pdMove(false, () => { sealKick(600); if (done) done(); else pdSaved(); });
   }
-  /* What was chosen goes on top of what is there: to its own line, or to a new
-     one right after the product's other lines */
-  function pdCommit(o){
-    const base = pdBase;
-    closePdp(() => {
-      const first = !basket.length, l = lineOf(o.id), ids = pdIds(base);
-      const at = basket.reduce((s, x, i) => ids.includes(x.id) ? i + 1 : s, null);
-      setLine(o.id, Math.min(HC_MAX, (l ? l.qty : 0) + o.k), at);
-      window.hcFromCart(o.id, lineOf(o.id).qty);
-      pushBasket();
-      if (o.n !== 1) setTimeout(() => playPack(`با ${o.k > 1 ? fa(o.k) + ' ' : ''}پک ${PD_NAME[o.n] || hcProduct(o.id).short} ${fa(o.was - o.price)} تومان سود کردی!`), first ? 620 : 0);
-    });
+  /* back on the home: what the packs added in this visit saved */
+  function pdSaved(){
+    const up = Object.keys(pdHad).filter(n => n !== '1').map(n => ({ n, id:pdId(n), k:pdPlan(n).q - pdHad[n] })).filter(o => o.k > 0);
+    if (!up.length) return;
+    const { n, id, k } = up[0], save = up.reduce((s, o) => s + (hcProduct(o.id).was - hcProduct(o.id).price) * o.k, 0);
+    playPack(`با ${up.length > 1 ? 'این پک‌ها' : `${k > 1 ? fa(k) + ' ' : ''}پک ${PD_NAME[n] || hcProduct(id).short}`} ${fa(save)} تومان سود کردی!`);
+  }
+  /* the chosen product's line, at once; a new one comes right after the
+     product's other lines */
+  function pdQty(q){
+    const { n, id } = pdNow, ids = pdIds(pdBase);
+    if (q > HC_MAX) return;
+    setLine(id, q, basket.reduce((s, x, i) => ids.includes(x.id) ? i + 1 : s, null));
+    window.hcFromCart(id, q);
+    pushBasket();
+    pdSet(n);
+    if (!q) pdSheet.focus({ preventScroll:true });      /* the counter has gone */
   }
   pdEl.addEventListener('click', e => {
     if (!pdEl.classList.contains('on')) return;
     const o = e.target.closest('.pdp-o');
-    /* a pack by count is its count; between one and a mixed pack the count stays */
-    if (o){ if (hcProduct(pdBase).mix) pdSet(pdQ || 1, false, o.dataset.n === 'mix'); else pdSet(+o.dataset.n); return; }
+    if (o){ if (o.dataset.n !== pdNow.n) pdSet(o.dataset.n); return; }
     const b = e.target.closest('[data-pd]'); if (!b) return;
-    ({ close: () => closePdp(), add: () => pdCommit(pdNow), plus: () => pdSet(pdQ + 1),
-       minus: () => pdSet(pdQ - 1) })[b.dataset.pd]();
+    ({ close: () => closePdp(), plus: () => pdQty(pdNow.q + 1), minus: () => { if (pdNow.q) pdQty(pdNow.q - 1); },
+       add: () => {
+         if (!pdNow.q){ pdAddedAt = performance.now(); pdQty(1); }
+         /* the second tap of a double tap is not a wish to leave */
+         else if (performance.now() - pdAddedAt > 500) closePdp(enterCartFromFab);
+       } })[b.dataset.pd]();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdp(); });
   /* the flag's panel; an open sheet changes over in place */
@@ -4739,7 +4750,7 @@
   flagsEl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || +b.dataset.sheet === pdSheetV) return;
     pdSheetV = +b.dataset.sheet; flagPaint();
-    if (pdEl.classList.contains('on')){ pdBuild(pdBase); pdSet(pdQ, true); }
+    if (pdEl.classList.contains('on')){ pdBuild(pdBase); pdSet(pdNow.n, true); }
   });
   flagPaint();
   /* the home cards that open it, by their photo or their text */
