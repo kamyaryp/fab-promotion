@@ -2034,9 +2034,9 @@
      120 r24, 12 apart), edge to edge; the next one always peeks in */
   .pdp__row{ margin:0 -16px; }
   .pdp__opts{ position:relative; display:flex; gap:12px; width:max-content; min-width:100%; padding:8px 16px 16px; }
-  .pdp-o{ position:relative; flex:none; width:128px; display:grid !important; grid-template-columns:auto 1fr; align-content:start;
+  .pdp-o{ position:relative; flex:none; width:128px; display:grid !important; align-content:start;
     padding:4px 4px 10px !important; border-radius:28px; text-align:right; user-select:none; -webkit-user-select:none; }
-  .pdp-o__m{ grid-column:1 / -1; position:relative; display:block; height:120px; border-radius:24px; overflow:hidden; background:#fff; transition:transform .14s ease-out; }
+  .pdp-o__m{ position:relative; display:block; height:120px; border-radius:24px; overflow:hidden; background:#fff; transition:transform .14s ease-out; }
   .pdp-o:active .pdp-o__m{ transform:scale(.97); }
   .pdp-o__m::after{ content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
     background:radial-gradient(57% 50% at 50% 50%, rgba(47,43,37,0) 0%, rgba(47,43,37,.06) 100%);
@@ -2044,8 +2044,7 @@
   .pdp-o__m img{ position:absolute; inset:16px; width:88px; height:88px; object-fit:contain; pointer-events:none; }
   .pdp-o .pc__ring{ right:10px; top:10px; }
   .pdp-o__t{ margin-top:8px; padding-right:8px; font-size:13px; line-height:20px; font-weight:500; white-space:nowrap; }
-  .pdp-o__u{ margin-top:8px; padding-left:8px; font-size:11px; line-height:20px; color:#737373; text-align:left; white-space:nowrap; }
-  .pdp-o .price{ grid-column:1 / -1; padding:0 8px; margin-top:8px; }
+  .pdp-o .price{ padding:0 8px; margin-top:8px; }
   /* a product with packs: no photo of its own, the choices have it. As jet-home's
      «انتخاب تعداد» sheet: at the bottom, 8 in, concentric with the frame; the
      name on the close button's line, the heading, the cards */
@@ -2065,8 +2064,6 @@
   .pdp--two .pdp-o{ flex:1 1 0; width:auto; min-width:0; }
   .pdp--two .pdp-o__m{ height:auto; aspect-ratio:1; }
   .pdp--two .pdp-o__m img{ width:calc(100% - 32px); height:calc(100% - 32px); }
-  .pdp--two .pdp-o__u{ display:none; }
-  .pdp--two .pdp-o__t{ grid-column:1 / -1; }
   @container (max-width:350px){ .pdp--two .pdp-o__t{ font-size:12px; padding-right:4px; letter-spacing:-.2px; } }
   /* one ring that travels between the choices */
   .pdp__ring{ position:absolute; left:0; top:0; z-index:3; pointer-events:none; border-radius:28px;
@@ -3995,9 +3992,13 @@
   const sealWatch = () => phoneBox.querySelectorAll('.pc__ring').forEach(r => { if (!r._io){ r._io = 1; sealIO.observe(r); } });
   sealWatch();
   function sealsNow(){
-    /* in the product's page only the chosen card's seal turns */
+    /* in the product's page a chosen pack's seal turns alone; on «خرید تکی» the
+       packs' seals in view take turns, as on the home's carousel */
     const pd = document.getElementById('pdp');
-    if (pd && pd.classList.contains('show')) return [...pd.querySelectorAll('.pdp-o.is-sel .pc__ring')].filter(r => r.offsetParent);
+    if (pd && pd.classList.contains('show')){
+      const own = [...pd.querySelectorAll('.pdp-o.is-sel .pc__ring')];
+      return own.length ? own : [...pd.querySelectorAll('.pdp-o .pc__ring')].filter(r => sealSeen.has(r));
+    }
     return [...homeEl.querySelectorAll('.pc__ring')].filter(r => sealSeen.has(r) && r.offsetParent);
   }
   function sealTurn(r){
@@ -4515,17 +4516,16 @@
     pdEl.querySelector('.pdp__tag').textContent = t[0];
     pdEl.querySelector('.pdp__title').textContent = p.sup ? `${p.title} - ${p.sup}` : p.title;
     pdEl.querySelector('.pdp__desc').textContent = t[1];
-    /* every price here is per piece, so the choices compare at a glance; the
-       total of what is chosen is in the footer */
-    const opt = (n, o, name, unit) => `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`
+    /* each card's price is what that choice costs, the whole pack */
+    const opt = (n, o, name) => `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`
       + `<span class="pdp-o__m">${o.pack ? stk(o.img, o.pack) : `<img src="${HC_IMG[o.img]}" alt="" draggable="false">`}`
       + (n !== 1 ? `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(o.pack || 'deal')}</span><span class="pc__off">-${fa(offPct(o))} ٪</span>` : '') + `</span>`
-      + `<span class="pdp-o__t">${name}</span><span class="pdp-o__u">${unit}</span>`
-      + (n !== 1 ? `<span class="price has-was"><span class="price-main">${money(Math.round(o.price / (o.pack || 1)))}</span><span class="price-was">${fa(Math.round(o.was / (o.pack || 1)))}</span></span>`
+      + `<span class="pdp-o__t">${name}</span>`
+      + (n !== 1 ? `<span class="price has-was"><span class="price-main">${money(o.price)}</span><span class="price-was">${fa(o.was)}</span></span>`
                  : `<span class="price"><span class="price-main">${money(o.price)}</span></span>`) + `</button>`;
     pdOpts.innerHTML = !pick ? ''
-      : (p.mix ? opt(1, p, 'فقط چیپس', '') + opt('mix', hcProduct(p.mix), hcProduct(p.mix).short, '')
-               : opt(1, p, 'خرید تکی', 'هر عدد') + Object.keys(p.packs).map(n => opt(+n, hcProduct(p.packs[n]), `پک ${fa(n)} تایی`, 'هر عدد')).join(''))
+      : (p.mix ? opt(1, p, 'فقط چیپس') + opt('mix', hcProduct(p.mix), hcProduct(p.mix).short)
+               : opt(1, p, 'خرید تکی') + Object.keys(p.packs).map(n => opt(+n, hcProduct(p.packs[n]), `پک ${fa(n)} تایی`)).join(''))
       + '<span class="pdp__ring" aria-hidden="true"></span>';
     hcCentreRings();
   }
