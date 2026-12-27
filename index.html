@@ -2102,7 +2102,7 @@
   /* what the number counts, «عدد» or «پک»: «۴ عدد» is not four packs */
   .pdp__c{ display:flex; align-items:baseline; justify-content:center; gap:3px; white-space:nowrap; }
   .pdp__c .pdp__n{ min-width:0; }
-  .pdp__u{ font-size:12px; line-height:24px; color:#6b6b6b; }
+  .pdp__u{ font-size:13px; line-height:24px; font-weight:500; color:#000; }
   .pdp__u:empty{ display:none; }
   .pdp .up__cart{ flex:1 1 0; min-width:0; width:auto; height:52px; border-radius:999px; white-space:nowrap; }
   /* a home card that opens it */
@@ -2286,7 +2286,7 @@
       <button type="button" data-sheet="2">2 · Name on top</button>
     </div>
     <div class="seg" role="group" aria-label="Quantity button">
-      <button type="button" data-qty="1">1 · Separate products</button>
+      <button type="button" data-qty="1">1 · Not linked</button>
       <button type="button" data-qty="2">2 · Linked to quantity</button>
     </div>
   </div>
@@ -4496,12 +4496,14 @@
   const pdAsk = new URLSearchParams(location.search).get('sheet');
   let pdSheetV = pdAsk === '1' ? 1 : 2;
   /* Usability flag: what the quantity button counts, for a product with «×N» packs.
-       1 (default), separate products: every card is a product of its own, with its
-          own count, in its own unit («۲ عدد», «۲ پک»). No card changes another.
+     Either way the basket has one kind of it, singles or one size of pack.
+       1 (default), not linked: every card has its own count, in its own unit
+          («۲ عدد», «۲ پک»), and no count changes the card. Adding another card
+          takes the place of what was there.
        2, linked: one count of pieces, and the cards go with it. ۴, ۶ and ۱۰ pieces
           are the pack of that many, any other count is singles; «۴ عدد» is four
           pieces, never four packs.
-     A mixed pack is another product, so it is always counted as in 1.
+     A mixed pack is another product: counted as in 1, and it can be beside singles.
      ?qty=1 or ?qty=2 in the link, or the panel. */
   const pdQtyAsk = new URLSearchParams(location.search).get('qty');
   let pdQtyV = pdQtyAsk === '2' ? 2 : 1;
@@ -4774,7 +4776,9 @@
   }
   function pdAdd(n){
     if (pdLinked()){ pdWrite(pdSplit(Math.min(HC_MAX, pdPieces(pdBase) + +n))); return; }
-    const to = pdLines(); to[pdId(n)]++; pdWrite(to);
+    const to = pdLines(), id = pdId(n);
+    if (hcProduct(pdBase).packs) for (const k in to) if (k !== id) to[k] = 0;      /* singles or a pack, not both */
+    to[id]++; pdWrite(to);
   }
   /* + and −: one more or less of the card's own product; linked, one piece, and
      the card that goes with the new count is chosen */
