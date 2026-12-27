@@ -2278,7 +2278,7 @@
     </div>
   </div>
 
-  <!-- usability flags: wide screens only; ?sheet=1|2 or ?qty=1|2 in the link sets one and hides this -->
+  <!-- usability flags: wide screens only; ?sheet=1|2 or ?qty=1|2|3 in the link sets one and hides this -->
   <div class="flags" id="flags">
     <span class="flags__h">Usability flags</span>
     <div class="seg" role="group" aria-label="Pack sheet">
@@ -2287,7 +2287,8 @@
     </div>
     <div class="seg" role="group" aria-label="Quantity button">
       <button type="button" data-qty="1">1 · Not linked</button>
-      <button type="button" data-qty="2">2 · Linked to quantity</button>
+      <button type="button" data-qty="2">2 · Linked</button>
+      <button type="button" data-qty="3">3 · Separate lines</button>
     </div>
   </div>
 
@@ -4496,17 +4497,19 @@
   const pdAsk = new URLSearchParams(location.search).get('sheet');
   let pdSheetV = pdAsk === '1' ? 1 : 2;
   /* Usability flag: what the quantity button counts, for a product with «×N» packs.
-     Either way the basket has one kind of it, singles or one size of pack.
+     In 1 and 2 the basket has one kind of it, singles or one size of pack.
        1 (default), not linked: every card has its own count, in its own unit
           («۲ عدد», «۲ پک»), and no count changes the card. Adding another card
           takes the place of what was there.
        2, linked: one count of pieces, and the cards go with it. ۴, ۶ and ۱۰ pieces
           are the pack of that many, any other count is singles; «۴ عدد» is four
           pieces, never four packs.
+       3, separate lines: counted as in 1, but every card is a product of its own,
+          so singles and packs are in the basket side by side.
      A mixed pack is another product: counted as in 1, and it can be beside singles.
-     ?qty=1 or ?qty=2 in the link, or the panel. */
+     ?qty=1, 2 or 3 in the link, or the panel. */
   const pdQtyAsk = new URLSearchParams(location.search).get('qty');
-  let pdQtyV = pdQtyAsk === '2' ? 2 : 1;
+  let pdQtyV = pdQtyAsk === '2' || pdQtyAsk === '3' ? +pdQtyAsk : 1;
   const pdLinked = (base = pdBase) => pdQtyV === 2 && !!hcProduct(base).packs;
   /* any card's id → { base, q }: the product itself, or the pack it is a pack of */
   const PD_BASE = {};
@@ -4777,7 +4780,7 @@
   function pdAdd(n){
     if (pdLinked()){ pdWrite(pdSplit(Math.min(HC_MAX, pdPieces(pdBase) + +n))); return; }
     const to = pdLines(), id = pdId(n);
-    if (hcProduct(pdBase).packs) for (const k in to) if (k !== id) to[k] = 0;      /* singles or a pack, not both */
+    if (pdQtyV === 1 && hcProduct(pdBase).packs) for (const k in to) if (k !== id) to[k] = 0;      /* singles or a pack, not both */
     to[id]++; pdWrite(to);
   }
   /* + and −: one more or less of the card's own product; linked, one piece, and
@@ -4816,13 +4819,14 @@
     const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return;
     if (b.dataset.qty) pdQtyV = +b.dataset.qty; else pdSheetV = +b.dataset.sheet;
     flagPaint();
-    /* what is in the basket already goes by the linked rule too */
-    if (b.dataset.qty === '2'){
+    /* what is in the basket already goes by the new rule too: linked, all of it;
+       not linked, a product that is there in more than one kind */
+    if (b.dataset.qty === '1' || b.dataset.qty === '2'){
       const open = pdBase;
-      Object.keys(HC_BY_ID).forEach(id => { if (HC_BY_ID[id].packs && pdPieces(id)){ pdBase = id; pdWrite(pdSplit(Math.min(HC_MAX, pdPieces(id)))); } });
+      Object.keys(HC_BY_ID).forEach(id => { if (HC_BY_ID[id].packs && pdPieces(id) && (pdQtyV === 2 || pdIds(id).filter(lineOf).length > 1)){ pdBase = id; pdWrite(pdSplit(Math.min(HC_MAX, pdPieces(id)))); } });
       pdBase = open;
     }
-    if (pdEl.classList.contains('on')){ pdBuild(pdBase); pdSet(pdLinked() && pdPieces(pdBase) ? pdCardOf() : pdNow.n, true); }
+    if (pdEl.classList.contains('on')){ pdBuild(pdBase); pdSet(hcProduct(pdBase).packs && pdPieces(pdBase) && !lineOf(pdId(pdNow.n)) || pdLinked() && pdPieces(pdBase) ? pdCardOf() : pdNow.n, true); }
   });
   flagPaint();
   /* the home cards that open it, by their photo or their text */
