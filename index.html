@@ -4486,13 +4486,20 @@
     if (HC_BY_ID[id].mix) PD_BASE[HC_BY_ID[id].mix] = { base:id, q:1 };
   });
   /* A choice in the page is a product of its own: `n` is its card (1, the count of
-     a pack, or 'mix'), `q` how many of it are in the basket. The prices are for
-     those, or for one while there is none. */
+     a pack, or 'mix'), `q` how many of it are in the basket, `c` how many pieces
+     that is, which is what the counter shows. The prices are for those, or for
+     one while there is none. */
   const pdId = n => { const p = hcProduct(pdBase); return n === 'mix' ? p.mix : n === '1' ? pdBase : p.packs[n]; };
   function pdPlan(n){
     const id = pdId(n), p = hcProduct(id), q = (lineOf(id) || { qty:0 }).qty, k = q || 1;
-    return { n, id, q, price:p.price * k, was:(p.was || p.price) * k };
+    return { n, id, q, c:q * (p.pack || 1), price:p.price * k, was:(p.was || p.price) * k };
   }
+  /* The counter counts pieces, and a count that is a pack's (۴, ۶, ۱۰) is that
+     pack: 3 + 1 singles become the pack of four and its card is chosen, one more
+     makes them ۵ singles. Such a pack is in `pdCounted` and goes on by ones; a
+     pack that was chosen by its card goes by whole packs. */
+  const pdCounted = new Set();
+  const pdByOne = o => pdCounted.has(o.id) && o.q === 1 && !lineOf(pdBase);
 
   const PD_MINUS = HC_MINUS, PD_PLUS = HC_PLUS;
   const PD_X = '<svg viewBox="0 0 12 12" role="img" aria-label="ضربدر"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
@@ -4601,18 +4608,18 @@
      button has the whole width and adds one. In it: the counter is its line, and
      the button goes to the basket. */
   function pdSet(n, first){
-    const prev = pdNow, was = prev ? prev.q : 0;
+    const prev = pdNow, was = prev ? prev.c : 0;
     pdNow = pdPlan(n);
-    const q = pdNow.q, qty = pdN.parentElement;
+    const q = pdNow.c, qty = pdN.parentElement;
     if (first) qty.style.transition = 'none';           /* opening: as it is, at once */
     pdEl.classList.toggle('is-zero', !q);
     if (first){ qty.offsetWidth; qty.style.transition = ''; }
     if (q && (first || !was)){ pdN.innerHTML = digitCells(fa(q)); pdN.dataset.dgValue = fa(q); }
     else if (q && was !== q) rollDigits(pdN, fa(was), fa(q), Math.sign(q - was));
     pdEl.querySelector('.up__cart').textContent = q ? 'مشاهده سبد' : 'افزودن به سبد';
-    pdEl.querySelector('[data-pd="plus"]').disabled = q >= HC_MAX;
-    /* at one, − is the bin, as in the cart */
-    const bin = q <= 1;
+    pdEl.querySelector('[data-pd="plus"]').disabled = pdNow.q >= HC_MAX;
+    /* at the last one, − is the bin, as in the cart */
+    const bin = pdNow.q <= 1 && !pdByOne(pdNow);
     if (first || pdMinus._bin !== bin){ pdMinus._bin = bin; pdMinus.innerHTML = bin ? BIN_SVG : PD_MINUS; pdMinus.setAttribute('aria-label', bin ? 'حذف از سبد' : 'کاهش'); }
     pdOpts.querySelectorAll('.pdp-o').forEach(o => {
       const on = o.dataset.n === n;
@@ -4724,18 +4731,33 @@
   function pdQty(q){
     const { n, id } = pdNow, ids = pdIds(pdBase);
     if (q > HC_MAX) return;
+    if (n === '1' && (hcProduct(id).packs || {})[q]){ pdTurn(q); return; }
     setLine(id, q, basket.reduce((s, x, i) => ids.includes(x.id) ? i + 1 : s, null));
-    window.hcFromCart(id, q);
-    pushBasket();
-    pdSet(n);
+    pdPush(n);
     if (!q) pdSheet.focus({ preventScroll:true });      /* the counter has gone */
   }
+  /* the chosen line becomes `c` pieces: a pack if there is one of that many (one
+     more of it, if it is in the basket already), else singles; in its place */
+  function pdTurn(c){
+    const pack = (hcProduct(pdBase).packs || {})[c], to = pack || pdBase, l = lineOf(to), at = basket.indexOf(lineOf(pdNow.id));
+    pdCounted.delete(pdNow.id);
+    if (pack && !l) pdCounted.add(pack);
+    setLine(pdNow.id, 0);
+    setLine(to, pack ? Math.min(HC_MAX, (l ? l.qty : 0) + 1) : c, at);
+    pdPush(pack ? String(c) : '1');
+  }
+  function pdPush(n){
+    window.hcFromCart(pdBase, (lineOf(pdBase) || { qty:0 }).qty);
+    pushBasket();
+    pdSet(n);
+  }
+  const pdStep = d => pdByOne(pdNow) ? pdTurn(pdNow.c + d) : pdQty(pdNow.q + d);
   pdEl.addEventListener('click', e => {
     if (!pdEl.classList.contains('on')) return;
     const o = e.target.closest('.pdp-o');
-    if (o){ if (o.dataset.n !== pdNow.n) pdSet(o.dataset.n); return; }
+    if (o){ pdCounted.delete(pdId(o.dataset.n)); pdSet(o.dataset.n); return; }
     const b = e.target.closest('[data-pd]'); if (!b) return;
-    ({ close: () => closePdp(), plus: () => pdQty(pdNow.q + 1), minus: () => { if (pdNow.q) pdQty(pdNow.q - 1); },
+    ({ close: () => closePdp(), plus: () => pdStep(1), minus: () => { if (pdNow.q) pdStep(-1); },
        add: () => {
          if (!pdNow.q){ pdAddedAt = performance.now(); pdQty(1); }
          /* the second tap of a double tap is not a wish to leave */
