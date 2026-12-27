@@ -2071,6 +2071,16 @@
   .pdp--two .pdp-o{ flex:1 1 0; width:auto; min-width:0; }
   .pdp--two .pdp-o__m{ height:auto; aspect-ratio:1; }
   .pdp--two .pdp-o__m img{ width:calc(100% - 32px); height:calc(100% - 32px); }
+  /* separate lines: each card has the home cards' own counter on its photo, and
+     the ones with a count are ringed; the footer is the button alone */
+  .pdp--cards .pdp__ring{ display:none; }
+  .pdp--cards .pdp-o{ cursor:pointer; }
+  .pdp--cards .pdp-o.is-on{ cursor:default; }
+  .pdp--cards .pdp-o.is-on:active .pdp-o__m{ transform:none; }
+  .pdp--cards .pdp-o::before{ content:''; position:absolute; inset:0; z-index:3; pointer-events:none; border-radius:28px;
+    box-shadow:inset 0 0 0 2px #000, 0 4px 12px #00000014; opacity:0; transition:opacity .2s ease; }
+  .pdp--cards .pdp-o.is-on::before{ opacity:1; }
+  .pdp .up__cart:disabled, .pdp .up__cart:disabled:hover{ background:#f0f0f0; color:#a3a3a3; transform:none; cursor:default; }
   /* one ring that travels between the choices */
   .pdp__ring{ position:absolute; left:0; top:0; z-index:3; pointer-events:none; border-radius:28px;
     box-shadow:inset 0 0 0 2px #000, 0 4px 12px #00000014; transition:transform .42s cubic-bezier(.32,.72,0,1); }
@@ -4504,12 +4514,15 @@
        2, linked: one count of pieces, and the cards go with it. ۴, ۶ and ۱۰ pieces
           are the pack of that many, any other count is singles; «۴ عدد» is four
           pieces, never four packs.
-       3, separate lines: counted as in 1, but every card is a product of its own,
-          so singles and packs are in the basket side by side.
-     A mixed pack is another product: counted as in 1, and it can be beside singles.
+       3, separate lines: every card has its own counter on it, and the button adds
+          them all at once («افزودن ۱ پک و ۳ عدد»), each to a line of its own, so
+          singles and packs are in the basket side by side. Until then the counts
+          are only the sheet's (`pdDraft`).
+     A mixed pack is another product: counted as in 1 or 3, and it can be beside singles.
      ?qty=1, 2 or 3 in the link, or the panel. */
   const pdQtyAsk = new URLSearchParams(location.search).get('qty');
   let pdQtyV = pdQtyAsk === '2' || pdQtyAsk === '3' ? +pdQtyAsk : 1;
+  const pdCards = () => pdQtyV === 3 && pdPacked(pdBase);
   const pdLinked = (base = pdBase) => pdQtyV === 2 && !!hcProduct(base).packs;
   /* any card's id → { base, q }: the product itself, or the pack it is a pack of */
   const PD_BASE = {};
@@ -4594,7 +4607,7 @@
   const pdEl = document.getElementById('pdp'), pdSheet = pdEl.querySelector('.pdp__sheet'),
         pdScrim = pdEl.querySelector('.up__scrim'), pdTot = pdEl.querySelector('.up__tot'), pdPf = pdEl.querySelector('.up-pf'),
         pdN = pdEl.querySelector('.pdp__n'), pdRow = pdEl.querySelector('.pdp__row'), pdOpts = pdEl.querySelector('.pdp__opts'), pdMinus = pdEl.querySelector('[data-pd="minus"]');
-  let pdBase = null, pdCard = null, pdNow = null, pdHad = null, pdAddedAt = 0;
+  let pdBase = null, pdCard = null, pdNow = null, pdHad = null, pdDraft = null, pdAddedAt = 0;
 
   function pdBuild(base){
     const p = hcProduct(base), t = PD_TEXT[base] || PD_TEXT[p.img];
@@ -4602,6 +4615,8 @@
     pdEl.classList.toggle('pdp--plain', !pick);
     pdEl.classList.toggle('pdp--pick', pick);
     pdEl.classList.toggle('pdp--two', !!p.mix);
+    const cards = pdCards();
+    pdEl.classList.toggle('pdp--cards', cards);
     const v2 = !!p.packs && pdSheetV === 2;
     pdEl.classList.toggle('pdp--v2', v2);
     pdEl.querySelector('.pdp__h').textContent = p.mix ? 'با هم بخری، ارزون‌تره!' : 'انتخاب تعداد';
@@ -4616,13 +4631,13 @@
     const one = (o, v) => Math.round(v / (o.pack || 1));
     /* flag 2: «۴ × ۱۸۰ گرمی»; without a size, «۴ عدد» */
     const size = n => p.unit ? `<span>${fa(n)}</span>${PD_X}<span>${p.unit}</span>` : `${fa(n)} عدد`;
-    const opt = (n, o) => `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`
+    const opt = (n, o) => (cards ? `<div class="pdp-o" data-n="${n}" role="group">` : `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`)
       + `<span class="pdp-o__m">${o.pack ? stk(o.img, o.pack) : `<img src="${HC_IMG[o.img]}" alt="" draggable="false">`}`
-      + (n !== 1 ? `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(o.pack || 'deal')}</span><span class="pc__off">-${fa(offPct(o))} ٪</span>` : '') + `</span>`
+      + (n !== 1 ? `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(o.pack || 'deal')}</span><span class="pc__off">-${fa(offPct(o))} ٪</span>` : '') + (cards ? hcCounter() : '') + `</span>`
       + (v2 ? `<span class="pdp-o__w">${size(n)}</span>` : `<span class="pdp-o__t">${o.pack ? hcTimes(o.pack) : n === 'mix' ? 'پک ' : ''}${o.full || o.title}</span>`)
       + (n !== 1 ? `<span class="price has-was"><span class="price-main">${money(one(o, o.price))}</span><span class="price-was">${fa(one(o, o.was))}</span></span>`
                    + `<span class="pdp-o__s">${fa(one(o, o.was) - one(o, o.price))} تومان سود</span>`
-                 : `<span class="price"><span class="price-main">${money(o.price)}</span></span>`) + `</button>`;
+                 : `<span class="price"><span class="price-main">${money(o.price)}</span></span>`) + (cards ? '</div>' : '</button>');
     pdOpts.innerHTML = !pick ? ''
       : (p.mix ? opt(1, p) + opt('mix', hcProduct(p.mix))
                : opt(1, p) + Object.keys(p.packs).map(n => opt(+n, hcProduct(p.packs[n]))).join(''))
@@ -4644,9 +4659,49 @@
     pdRowRaf = requestAnimationFrame(step);
   }
   ['pointerdown', 'wheel', 'touchstart'].forEach(ev => pdRow.addEventListener(ev, () => cancelAnimationFrame(pdRowRaf), { passive:true }));
+  const pdCart = pdEl.querySelector('.up__cart');
+  function pdBtn(text, on){ pdCart.textContent = text; pdCart.disabled = !on; }
+  /* Separate lines: the cards' counters, the total of what they say, and what the
+     button would do about it, against what is in the basket. `n` is the card that
+     changed, or the one to bring into view on opening */
+  function pdDraw(n, first){
+    const have = pdLines(), prev = pdNow;
+    pdDraft = pdDraft || { ...have };
+    pdEl.classList.add('is-zero');                      /* no counter of its own beside the button */
+    pdOpts.querySelectorAll('.pdp-o').forEach(o => {
+      const q = pdDraft[pdId(o.dataset.n)], c = o.querySelector('.ctr');
+      if (first || c._q !== q){ ctrSet(c, q, first ? 0 : 1); clearTimeout(c._t); }      /* it stays open here */
+      c.querySelector('.ctr__hit--plus').setAttribute('aria-label', 'افزایش');
+      o.classList.toggle('is-on', q > 0);
+      if (first && o.dataset.n === n) pdGlide(o, true);
+    });
+    let price = 0, was = 0, packs = 0, ones = 0, less = false, any = false;
+    for (const id in pdDraft){
+      const p = hcProduct(id), q = pdDraft[id], d = q - have[id];
+      price += p.price * q; was += (p.was || p.price) * q;
+      if (q) any = true;
+      if (d < 0) less = true; else if (id === pdBase) ones += d; else packs += d;
+    }
+    const add = [packs && fa(packs) + ' پک', ones && fa(ones) + ' عدد'].filter(Boolean).join(' و ');
+    pdBtn(less ? (any ? 'ثبت تغییرات' : 'حذف از سبد') : 'افزودن ' + (add || 'به سبد'), less || !!add);
+    pdNow = { n, c:0, price, was };
+    const to = fa(price), save = was - price;
+    if (first){ pdTot.innerHTML = digitCells(to); pdTot.dataset.dgValue = to; }
+    else if (price !== prev.price) rollDigits(pdTot, fa(prev.price), to, Math.sign(price - prev.price));
+    pdEl.classList.toggle('is-pack', save > 0);
+    if (first || save !== prev.was - prev.price) upProfit(save, first ? .7 : .15, pdPf);
+    if (first) sealKick(900);
+  }
+  function pdCount(n, d){
+    const id = pdId(n);
+    pdDraft[id] = Math.min(HC_MAX, Math.max(0, pdDraft[id] + d));
+    pdDraw(n);
+  }
   /* Choose card `n` and show it. Not in the basket: no counter, and the button
      has the whole width */
   function pdSet(n, first){
+    if (pdCards()){ pdDraw(n, first); return; }
+    pdBtn('افزودن به سبد', true);
     const prev = pdNow, was = prev ? prev.c : 0, qty = pdEl.querySelector('.pdp__qty');
     pdNow = pdPlan(n);
     const q = pdNow.c;
@@ -4739,7 +4794,7 @@
   function openPdp(card){
     if (pdEl.classList.contains('show')) return;
     const id = card.dataset.id, base = PD_BASE[id].base, p = hcProduct(base);
-    pdCard = card; pdBase = base; pdNow = null; pdHad = pdLines();
+    pdCard = card; pdBase = base; pdNow = pdDraft = null; pdHad = pdLines();
     const all = ['1', ...Object.keys(p.packs || {}), ...(p.mix ? ['mix'] : [])];
     let n = id !== base ? all.find(n => pdId(n) === id) : all.find(n => lineOf(pdId(n))) || '1';
     pdBuild(base);
@@ -4760,10 +4815,11 @@
   }
   /* back on the home: what the packs added in this visit saved */
   function pdSaved(){
-    const now = pdLines(), id = pdIds(pdBase).find(id => id !== pdBase && now[id] > pdHad[id]);
-    if (!id) return;
-    const p = hcProduct(id), k = now[id] - pdHad[id];
-    playPack(`با ${k > 1 ? fa(k) + ' ' : ''}پک ${PD_NAME[p.pack] || p.short} ${fa((p.was - p.price) * k)} تومان سود کردی!`);
+    const now = pdLines(), ids = pdIds(pdBase).filter(id => id !== pdBase && now[id] > pdHad[id]);
+    if (!ids.length) return;
+    const p = hcProduct(ids[0]), n = id => now[id] - pdHad[id], k = n(ids[0]);
+    const sum = ids.reduce((s, id) => s + (hcProduct(id).was - hcProduct(id).price) * n(id), 0);
+    playPack(`با ${ids.length > 1 ? 'این پک‌ها' : `${k > 1 ? fa(k) + ' ' : ''}پک ${PD_NAME[p.pack] || p.short}`} ${fa(sum)} تومان سود کردی!`);
   }
   /* the basket's lines of this product, id → how many; and writing them. A new
      line takes the place of one that goes, or comes right after the others */
@@ -4801,11 +4857,19 @@
   pdEl.addEventListener('click', e => {
     if (!pdEl.classList.contains('on')) return;
     const o = e.target.closest('.pdp-o');
+    if (o && pdCards()){
+      /* the photo or the text of a card with nothing on it is its first + */
+      const hit = e.target.closest('.ctr__hit'), n = o.dataset.n;
+      if (hit) pdCount(n, hit.classList.contains('ctr__hit--plus') ? 1 : -1);
+      else if (!pdDraft[pdId(n)]) pdCount(n, 1);
+      return;
+    }
     if (o){ pdPick(o.dataset.n); return; }
     const b = e.target.closest('[data-pd]'); if (!b) return;
     ({ close: () => closePdp(), plus: () => pdStep(1), minus: () => { if (pdNow.c) pdStep(-1); },
        add: () => {
-         if (!pdNow.c){ pdAddedAt = performance.now(); pdAdd(pdNow.n); pdSet(pdNow.n); }
+         if (pdCards()){ pdWrite(pdDraft); closePdp(); }
+         else if (!pdNow.c){ pdAddedAt = performance.now(); pdAdd(pdNow.n); pdSet(pdNow.n); }
          /* the second tap of a double tap is not «done» */
          else if (performance.now() - pdAddedAt > 500) closePdp();
        } })[b.dataset.pd]();
@@ -4817,7 +4881,7 @@
   const flagPaint = () => flagsEl.querySelectorAll('button').forEach(b => { const on = b.dataset.qty ? +b.dataset.qty === pdQtyV : +b.dataset.sheet === pdSheetV; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   flagsEl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return;
-    if (b.dataset.qty) pdQtyV = +b.dataset.qty; else pdSheetV = +b.dataset.sheet;
+    if (b.dataset.qty){ pdQtyV = +b.dataset.qty; pdDraft = null; } else pdSheetV = +b.dataset.sheet;
     flagPaint();
     /* what is in the basket already goes by the new rule too: linked, all of it;
        not linked, a product that is there in more than one kind */
