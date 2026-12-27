@@ -1633,6 +1633,10 @@
 
   /* the designer's panel: only with ?tools in the address */
   .tools{ display:none; }
+  .flags{ position:fixed; left:16px; top:16px; z-index:50; display:none; flex-direction:column; gap:8px;
+    padding:12px; border-radius:18px; background:rgba(16,17,18,.86); border:1px solid rgba(255,255,255,.10); }
+  .flags__h{ padding:0 4px; color:#cfcbd8; font-size:12.5px; line-height:16px; }
+  @media (min-width:1000px){ .flags:not(.is-set), .show-tools .flags{ display:flex; } }
   .show-tools .tools{ display:flex; }
 
   /* it is used with a finger: no text selection, tap flashes or rubber-banding */
@@ -2053,7 +2057,14 @@
   .pdp--pick .pdp__sheet{ width:calc(100% - 16px); max-height:calc(100% - 24px); margin-bottom:8px; border-radius:calc(var(--page-radius) - 8px); }
   .pdp--pick .pdp__img, .pdp--pick .pdp__tags, .pdp--pick .pdp__desc{ display:none; }
   .pdp--pick .pdp__title{ margin:0 0 0 60px; min-height:44px; padding:6px 0; font-size:17px; line-height:26px; font-weight:400; }
-  .pdp--pick .pdp__h{ margin-top:20px; }
+  .pdp--pick .pdp__h{ margin:20px 0 0; }
+  /* flag 1: the cards carry the name, so the heading takes the title's place */
+  .pdp--pick:not(.pdp--v2) .pdp__title{ display:none; }
+  .pdp--pick:not(.pdp--v2) .pdp__h{ margin:0 0 0 60px; min-height:44px; padding:7px 0; }
+  /* flag 2: the cards carry only count × size */
+  .pdp-o__w{ display:flex; align-items:center; gap:3px; margin:8px 8px 0; font-size:13px; line-height:20px; letter-spacing:-.2px; white-space:nowrap; }
+  .pdp-o__w svg{ flex:none; width:12px; height:12px; }
+  @container (max-width:350px){ .pdp--two .pdp-o__w{ font-size:12px; } }
   /* one offer only (a mixed pack): no carousel, the two share the width */
   .pdp--two .pdp__row{ overflow:hidden; cursor:default; }
   .pdp--two .pdp__opts{ width:100%; }
@@ -2259,6 +2270,15 @@
 
       </div>
     </div>
+    </div>
+  </div>
+
+  <!-- usability flags: wide screens only; ?sheet=1 or ?sheet=2 sets it and hides this -->
+  <div class="flags" id="flags">
+    <span class="flags__h">Usability flags</span>
+    <div class="seg" role="group" aria-label="Pack sheet">
+      <button type="button" data-sheet="1">1 · Name on cards</button>
+      <button type="button" data-sheet="2">2 · Name on top</button>
     </div>
   </div>
 
@@ -3928,29 +3948,30 @@
     persil:   { img:'persil2', title:'پودر ماشین لباسشویی پرسیل', sup:'۵۰۰ گرم', price:128500 },
   };
   /* The «×N» packs: every product here is sold in 4, 6 and 10 (HC_SIZES), at
-     this % off its single, and named like this in the cart. The ×4 discounts are
+     this % off its single, named like this in the cart, and one of it is this
+     much (its size; none where production gives none). The ×4 discounts are
      about what production gives its own small packs; pepsi's ×6 is production's. */
   const HC_SIZES = [4, 6, 10];
   const HC_BULK = {
-    can:     [29, 32, 35, 'کنسرو تن ماهی در روغن شیلتون ۱۸۰ گرمی'],
-    rob:     [25, 28, 32, 'رب گوجه فرنگی روژین ۸۰۰ گرمی'],
-    zar:     [20, 23, 27, 'ماکارونی قطر ۱/۵ زرماکارون ۷۰۰ گرمی'],
-    kare:    [17, 20, 24, 'کره حیوانی پاک ۱۰۰ گرمی'],
-    khame:   [12, 15, 19, 'خامه صبحانه پاک ۱۰۰ گرمی'],
-    pepsi:   [18, 23, 27, 'نوشابه پپسی ۳۳۰ میلی‌لیتری'],
-    miva:    [10, 13, 17, 'آب معدنی میوا ۱/۵ لیتری'],
-    doogh:   [19, 22, 26, 'دوغ گازدار تخمیری کاله ۱/۵ لیتری'],
-    crunchy: [15, 18, 22, 'اسنک کرانچی پنیری چی‌توز ۹۵ گرمی'],
+    can:     [29, 32, 35, 'کنسرو تن ماهی در روغن شیلتون ۱۸۰ گرمی', '۱۸۰ گرمی'],
+    rob:     [25, 28, 32, 'رب گوجه فرنگی روژین ۸۰۰ گرمی', '۸۰۰ گرمی'],
+    zar:     [20, 23, 27, 'ماکارونی قطر ۱/۵ زرماکارون ۷۰۰ گرمی', '۷۰۰ گرمی'],
+    kare:    [17, 20, 24, 'کره حیوانی پاک ۱۰۰ گرمی', '۱۰۰ گرمی'],
+    khame:   [12, 15, 19, 'خامه صبحانه پاک ۱۰۰ گرمی', '۱۰۰ گرمی'],
+    pepsi:   [18, 23, 27, 'نوشابه پپسی ۳۳۰ میلی‌لیتری', '۳۳۰ میلی‌لیتری'],
+    miva:    [10, 13, 17, 'آب معدنی میوا ۱/۵ لیتری', '۱/۵ لیتری'],
+    doogh:   [19, 22, 26, 'دوغ گازدار تخمیری کاله ۱/۵ لیتری', '۱/۵ لیتری'],
+    crunchy: [15, 18, 22, 'اسنک کرانچی پنیری چی‌توز ۹۵ گرمی', '۹۵ گرمی'],
     hiby:    [12, 15, 19, 'بیسکوییت های‌بای مغز خرما شیرین‌عسل'],
-    egg:     [23, 26, 30, 'تخم مرغ مروارید ۹ عددی'],
-    papia:   [19, 22, 26, 'دستمال کاغذی پاپیا ۲۵۰ برگ'],
-    ave:     [21, 24, 28, 'مایع دستشویی کرمی اوه ۴۵۰ گرمی'],
-    star:    [18, 21, 25, 'نوشابه انرژی‌زا لایف استار ۲۵۰ میلی‌لیتری'],
-    persil:  [16, 19, 23, 'پودر ماشین لباسشویی پرسیل ۵۰۰ گرمی'],
+    egg:     [23, 26, 30, 'تخم مرغ مروارید ۹ عددی', '۹ عددی'],
+    papia:   [19, 22, 26, 'دستمال کاغذی پاپیا ۲۵۰ برگ', '۲۵۰ برگی'],
+    ave:     [21, 24, 28, 'مایع دستشویی کرمی اوه ۴۵۰ گرمی', '۴۵۰ گرمی'],
+    star:    [18, 21, 25, 'نوشابه انرژی‌زا لایف استار ۲۵۰ میلی‌لیتری', '۲۵۰ میلی‌لیتری'],
+    persil:  [16, 19, 23, 'پودر ماشین لباسشویی پرسیل ۵۰۰ گرمی', '۵۰۰ گرمی'],
   };
   for (const id in HC_BULK){
     const p = HC_UP[id] || HC_SECTIONS.flatMap(s => s.products).find(p => p.id === id), t = HC_BULK[id];
-    p.packs = {}; p.full = t[3];
+    p.packs = {}; p.full = t[3]; p.unit = t[4];
     HC_SIZES.forEach((n, i) => {
       const unit = Math.round(p.price * (1 - t[i] / 100) / 10) * 10;
       HC_UP[p.packs[n] = `${id}-${n}`] = { id:`${id}-${n}`, img:p.img, title:t[3], pack:n, price:unit * n, was:p.price * n };
@@ -4430,6 +4451,13 @@
     'finish': ['شوینده', 'جلادهندهٔ ظروف برای ماشین ظرفشویی. دور از دسترس کودکان نگهداری شود.'],
   };
   const PD_NAME = { 4:'چهارتایی', 6:'شش‌تایی', 10:'ده‌تایی' };
+  /* Usability flag: how the sheet of packs names things.
+       1 (default): the heading is the title, and each card has the product's name
+       2: the product's name is the title, and each card has count × size only
+     ?sheet=2 in the link sets it; so does the «Usability flags» panel, which is on
+     wide screens only and stays out of a link that already sets the flag. */
+  const pdAsk = new URLSearchParams(location.search).get('sheet');
+  let pdSheetV = pdAsk === '2' ? 2 : 1;
   /* any card's id → { base, q }: the product itself, or the pack it is a pack of */
   const PD_BASE = {};
   Object.keys(HC_BY_ID).forEach(id => {
@@ -4457,6 +4485,7 @@
   }
 
   const PD_MINUS = HC_MINUS, PD_PLUS = HC_PLUS;
+  const PD_X = '<svg viewBox="0 0 12 12" role="img" aria-label="ضربدر"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   /* A product and its packs are one thing in the basket: how many pieces of it
      there are. The page opens on that count and sets it, and the product's home
      card shows it (a pack's card shows how many of that pack). */
@@ -4517,6 +4546,7 @@
     pdEl.classList.toggle('pdp--plain', !pick);
     pdEl.classList.toggle('pdp--pick', pick);
     pdEl.classList.toggle('pdp--two', !!p.mix);
+    pdEl.classList.toggle('pdp--v2', pick && pdSheetV === 2);
     pdEl.querySelector('.pdp__h').textContent = p.mix ? 'با هم بخری، ارزون‌تره!' : 'انتخاب تعداد';
     const off = pdEl.querySelector('.pdp__off');
     off.hidden = !p.was || pick; off.textContent = p.was ? `-${fa(offPct(p))} ٪` : '';
@@ -4527,10 +4557,13 @@
     /* the product's own name, a pack's with the badge's «×N» before it. Prices
        and the saving here are of one piece; the whole order's are in the footer */
     const one = (o, v) => Math.round(v / (o.pack || 1));
+    /* flag 2: «۴ × ۱۸۰ گرمی»; without a size, «۴ عدد»; of a mixed pack, what is in it */
+    const size = (n, o) => p.mix ? (n === 1 ? 'فقط چیپس' : o.short)
+      : p.unit ? `<span>${fa(n)}</span>${PD_X}<span>${p.unit}</span>` : `${fa(n)} عدد`;
     const opt = (n, o) => `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`
       + `<span class="pdp-o__m">${o.pack ? stk(o.img, o.pack) : `<img src="${HC_IMG[o.img]}" alt="" draggable="false">`}`
       + (n !== 1 ? `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(o.pack || 'deal')}</span><span class="pc__off">-${fa(offPct(o))} ٪</span>` : '') + `</span>`
-      + `<span class="pdp-o__t">${o.pack ? hcTimes(o.pack) : ''}${o.full || o.title}</span>`
+      + (pdSheetV === 2 ? `<span class="pdp-o__w">${size(n, o)}</span>` : `<span class="pdp-o__t">${o.pack ? hcTimes(o.pack) : ''}${o.full || o.title}</span>`)
       + (n !== 1 ? `<span class="price has-was"><span class="price-main">${money(one(o, o.price))}</span><span class="price-was">${fa(one(o, o.was))}</span></span>`
                    + `<span class="pdp-o__s">${fa(one(o, o.was) - one(o, o.price))} تومان سود</span>`
                  : `<span class="price"><span class="price-main">${money(o.price)}</span></span>`) + `</button>`;
@@ -4703,6 +4736,16 @@
        minus: () => pdMinus._bin ? pdDrop() : pdSet(pdQ - 1) })[b.dataset.pd]();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdp(); });
+  /* the flag's panel; an open sheet changes over in place */
+  const flagsEl = document.getElementById('flags');
+  flagsEl.classList.toggle('is-set', pdAsk !== null);
+  const flagPaint = () => flagsEl.querySelectorAll('button').forEach(b => { const on = +b.dataset.sheet === pdSheetV; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  flagsEl.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || +b.dataset.sheet === pdSheetV) return;
+    pdSheetV = +b.dataset.sheet; flagPaint();
+    if (pdEl.classList.contains('on')){ pdBuild(pdBase); pdSet(pdQ, true); }
+  });
+  flagPaint();
   /* the home cards that open it, by their photo or their text */
   homeEl.querySelectorAll('.pc').forEach(c => {
     if (!PD_BASE[c.dataset.id]) return;
