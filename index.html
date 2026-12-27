@@ -2065,9 +2065,6 @@
   /* flag 2: the cards carry only count × size */
   .pdp-o__w{ display:flex; align-items:center; gap:3px; margin:8px 8px 0; font-size:13px; line-height:20px; letter-spacing:-.2px; white-space:nowrap; }
   .pdp-o__w svg{ flex:none; width:12px; height:12px; }
-  @container (max-width:350px){
-    .pdp--two .pdp-o__w{ min-height:40px; align-items:flex-start; white-space:normal; }
-  }
   /* one offer only (a mixed pack): no carousel, the two share the width */
   .pdp--two .pdp__row{ overflow:hidden; cursor:default; }
   .pdp--two .pdp__opts{ width:100%; }
@@ -4471,13 +4468,14 @@
     'finish': ['شوینده', 'جلادهندهٔ ظروف برای ماشین ظرفشویی. دور از دسترس کودکان نگهداری شود.'],
   };
   const PD_NAME = { 4:'چهارتایی', 6:'شش‌تایی', 10:'ده‌تایی' };
-  /* Usability flag: how the sheet of packs names things.
-       1 (default): the heading is the title, and each card has the product's name
-       2: the product's name is the title, and each card has count × size only
-     ?sheet=2 in the link sets it; so does the «Usability flags» panel, which is on
-     wide screens only and stays out of a link that already sets the flag. */
+  /* Usability flag: how the sheet of a product's own «×N» packs names things.
+       2 (default): the product's name is the title, and each card has count × size only
+       1: the heading is the title, and each card has the product's name
+     A mixed pack is two different things, so its sheet is always the 1.
+     ?sheet=1 or ?sheet=2 in the link sets it; so does the «Usability flags» panel,
+     which is on wide screens only and stays out of a link that already sets the flag. */
   const pdAsk = new URLSearchParams(location.search).get('sheet');
-  let pdSheetV = pdAsk === '2' ? 2 : 1;
+  let pdSheetV = pdAsk === '1' ? 1 : 2;
   /* any card's id → { base, q }: the product itself, or the pack it is a pack of */
   const PD_BASE = {};
   Object.keys(HC_BY_ID).forEach(id => {
@@ -4562,7 +4560,8 @@
     pdEl.classList.toggle('pdp--plain', !pick);
     pdEl.classList.toggle('pdp--pick', pick);
     pdEl.classList.toggle('pdp--two', !!p.mix);
-    pdEl.classList.toggle('pdp--v2', pick && pdSheetV === 2);
+    const v2 = !!p.packs && pdSheetV === 2;
+    pdEl.classList.toggle('pdp--v2', v2);
     pdEl.querySelector('.pdp__h').textContent = p.mix ? 'با هم بخری، ارزون‌تره!' : 'انتخاب تعداد';
     const off = pdEl.querySelector('.pdp__off');
     off.hidden = !p.was || pick; off.textContent = p.was ? `-${fa(offPct(p))} ٪` : '';
@@ -4573,13 +4572,12 @@
     /* the product's own name, a pack's with the badge's «×N» before it. Prices
        and the saving here are of one piece; the whole order's are in the footer */
     const one = (o, v) => Math.round(v / (o.pack || 1));
-    /* flag 2: «۴ × ۱۸۰ گرمی»; without a size, «۴ عدد»; of a mixed pack, what is in it */
-    const size = (n, o) => p.mix ? (n === 1 ? 'فقط چیپس' : `پک ${o.short}`)
-      : p.unit ? `<span>${fa(n)}</span>${PD_X}<span>${p.unit}</span>` : `${fa(n)} عدد`;
+    /* flag 2: «۴ × ۱۸۰ گرمی»; without a size, «۴ عدد» */
+    const size = n => p.unit ? `<span>${fa(n)}</span>${PD_X}<span>${p.unit}</span>` : `${fa(n)} عدد`;
     const opt = (n, o) => `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`
       + `<span class="pdp-o__m">${o.pack ? stk(o.img, o.pack) : `<img src="${HC_IMG[o.img]}" alt="" draggable="false">`}`
       + (n !== 1 ? `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(o.pack || 'deal')}</span><span class="pc__off">-${fa(offPct(o))} ٪</span>` : '') + `</span>`
-      + (pdSheetV === 2 ? `<span class="pdp-o__w">${size(n, o)}</span>` : `<span class="pdp-o__t">${o.pack ? hcTimes(o.pack) : n === 'mix' ? 'پک ' : ''}${o.full || o.title}</span>`)
+      + (v2 ? `<span class="pdp-o__w">${size(n)}</span>` : `<span class="pdp-o__t">${o.pack ? hcTimes(o.pack) : n === 'mix' ? 'پک ' : ''}${o.full || o.title}</span>`)
       + (n !== 1 ? `<span class="price has-was"><span class="price-main">${money(one(o, o.price))}</span><span class="price-was">${fa(one(o, o.was))}</span></span>`
                    + `<span class="pdp-o__s">${fa(one(o, o.was) - one(o, o.price))} تومان سود</span>`
                  : `<span class="price"><span class="price-main">${money(o.price)}</span></span>`) + `</button>`;
