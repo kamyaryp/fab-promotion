@@ -1636,7 +1636,9 @@
   /* the designer's panel: only with ?tools in the address */
   .tools{ display:none; }
   .flags{ position:fixed; left:16px; top:16px; z-index:50; display:none; flex-direction:column; gap:8px;
-    padding:12px; border-radius:18px; background:rgba(16,17,18,.86); border:1px solid rgba(255,255,255,.10); }
+    padding:12px; border-radius:18px; background:rgba(16,17,18,.86); border:1px solid rgba(255,255,255,.10);
+    max-height:calc(100vh - 32px); overflow-y:auto; }
+  .flags > *{ flex:none; }
   .flags__h{ padding:0 4px; color:#cfcbd8; font-size:12.5px; line-height:16px; }
   /* as wide as the toggles, never wider: the text wraps in it */
   .flags__r{ width:0; min-width:100%; padding:4px 8px 2px; color:#cfcbd8; font-size:13px; line-height:21px; }
@@ -1645,6 +1647,10 @@
   .flags__r b{ display:block; color:#fff; font-weight:700; }
   .flags__r ul{ margin:4px 0 0; padding:0 16px 0 0; list-style:disc; }
   .flags__r li + li{ margin-top:2px; }
+  .flags__r section + section{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,.12); }
+  .flags__r small{ display:block; font-size:12px; line-height:18px; color:#a29dae; }
+  .flags__r a{ display:inline-block; margin-top:4px; padding:2px 0; color:#8ec5ff; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+  .flags__r a:hover{ color:#fff; }
   @media (min-width:1024px){ .flags:not(.is-set), .show-tools .flags{ display:flex; } }
   .show-tools .tools{ display:flex; }
 
@@ -2307,30 +2313,69 @@
       <button type="button" data-qty="2">2 · Not linked</button>
       <button type="button" data-qty="3">3 · Linked</button>
     </div>
-    <!-- what the final usability test (2 sessions each) showed of the mode that is on -->
+    <!-- what the final usability test (2 sessions each) and the synthetic one (15 simulated
+         shoppers each) showed of the mode that is on; the reports are next to this file -->
     <div class="flags__r" dir="rtl" lang="fa" aria-live="polite">
       <div data-res="1">
-        <b>تست نهایی: ۲ از ۲ جلسه موفق</b>
-        <ul>
-          <li>هر دو کاربر پک را دیدند و در اولین تلاش درست اضافه کردند.</li>
-          <li>خرید با ۳ لمس و در حدود ۱۰ ثانیه تمام شد.</li>
-          <li>هیچ‌کدام بعد از افزودن به مودال برنگشتند.</li>
-        </ul>
+        <section>
+          <b>تست نهایی: ۲ از ۲ جلسه موفق</b>
+          <ul>
+            <li>هر دو کاربر پک را دیدند و در اولین تلاش درست اضافه کردند.</li>
+            <li>خرید با ۳ لمس و در حدود ۱۰ ثانیه تمام شد.</li>
+            <li>هیچ‌کدام بعد از افزودن به مودال برنگشتند.</li>
+          </ul>
+          <a href="mini-usability-test.pdf" target="_blank" rel="noopener">گزارش تست نهایی (PDF)</a>
+        </section>
+        <section>
+          <b>تست مصنوعی: ۱۵ از ۱۵ خرید کامل شد</b>
+          <small>خریدار شبیه‌سازی‌شده، نه کاربر واقعی</small>
+          <ul>
+            <li>با یک بار زدن دکمه، مودال بسته شد و هیچ‌کس دوباره نزد.</li>
+            <li>راحتی ۴/۱ از ۵، با میانگین ۶/۱ لمس.</li>
+          </ul>
+          <a href="synthetic-usability-test.pdf" target="_blank" rel="noopener">گزارش تست مصنوعی (PDF)</a>
+        </section>
       </div>
       <div data-res="2">
-        <b>تست نهایی: ۱ از ۲ کاربر پک را ندید</b>
-        <ul>
-          <li>تکی از قبل انتخاب شده بود؛ یک کاربر همان را ادامه داد و متوجه پک و تخفیفش نشد.</li>
-          <li>۱ از ۲ کاربر بعد از افزودن به مودال برگشت.</li>
-        </ul>
+        <section>
+          <b>تست نهایی: ۱ از ۲ کاربر پک را ندید</b>
+          <ul>
+            <li>تکی از قبل انتخاب شده بود؛ یک کاربر همان را ادامه داد و متوجه پک و تخفیفش نشد.</li>
+            <li>۱ از ۲ کاربر بعد از افزودن به مودال برگشت.</li>
+          </ul>
+          <a href="mini-usability-test.pdf" target="_blank" rel="noopener">گزارش تست نهایی (PDF)</a>
+        </section>
+        <section>
+          <b>تست مصنوعی: ۱۵ از ۱۵ خرید کامل شد</b>
+          <small>خریدار شبیه‌سازی‌شده، نه کاربر واقعی</small>
+          <ul>
+            <li>۸ از ۱۵ نفر دکمهٔ افزودن را بلافاصله دوباره زدند.</li>
+            <li>هر دو خریدار ۲ عدد، اول یکی اضافه کردند و بعد + را دیدند.</li>
+            <li>راحتی ۳/۶ از ۵، با میانگین ۶/۵ لمس.</li>
+          </ul>
+          <a href="synthetic-usability-test.pdf" target="_blank" rel="noopener">گزارش تست مصنوعی (PDF)</a>
+        </section>
       </div>
       <div data-res="3">
-        <b>تست نهایی: پک دیده شد، رفتارش روشن نبود</b>
-        <ul>
-          <li>هر دو کاربر پک را دیدند و انتخاب کردند.</li>
-          <li>در یک جلسه، با زدن کارت تکی، تکی جای پک را در سبد گرفت.</li>
-          <li>هر دو بعد از افزودن دوباره به مودال برگشتند.</li>
-        </ul>
+        <section>
+          <b>تست نهایی: پک دیده شد، رفتارش روشن نبود</b>
+          <ul>
+            <li>هر دو کاربر پک را دیدند و انتخاب کردند.</li>
+            <li>در یک جلسه، با زدن کارت تکی، تکی جای پک را در سبد گرفت.</li>
+            <li>هر دو بعد از افزودن دوباره به مودال برگشتند.</li>
+          </ul>
+          <a href="mini-usability-test.pdf" target="_blank" rel="noopener">گزارش تست نهایی (PDF)</a>
+        </section>
+        <section>
+          <b>تست مصنوعی: ۱۵ از ۱۵ خرید کامل شد</b>
+          <small>خریدار شبیه‌سازی‌شده، نه کاربر واقعی</small>
+          <ul>
+            <li>۱۰ از ۱۵ نفر دکمهٔ افزودن را بلافاصله دوباره زدند.</li>
+            <li>هر دو خریدار ۲ عدد، اول یکی اضافه کردند و بعد + را دیدند.</li>
+            <li>راحتی ۳/۷ از ۵، با میانگین ۶/۶ لمس.</li>
+          </ul>
+          <a href="synthetic-usability-test.pdf" target="_blank" rel="noopener">گزارش تست مصنوعی (PDF)</a>
+        </section>
       </div>
     </div>
   </div>
