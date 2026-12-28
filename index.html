@@ -2112,6 +2112,13 @@
   .pdp--pick .up-pf{ margin-top:6px; }
   .pdp--pick .pdp__totL, .pdp--pick .up__final{ transform:translateY(15px); transition:transform .32s cubic-bezier(.32,.72,0,1); }
   .pdp--pick.is-pack .pdp__totL, .pdp--pick.is-pack .up__final{ transform:none; }
+  /* nothing chosen yet: no line, no price, only the button. The sheet is that much
+     shorter and grows when the first one is added */
+  .pdp--pick .up__foot{ transition:border-color .2s ease; }
+  .pdp--pick .up__priceRow{ transition:height .36s cubic-bezier(.32,.72,0,1), padding .36s cubic-bezier(.32,.72,0,1), opacity .2s ease .12s; }
+  .pdp--pick.is-none .up__foot{ border-color:transparent; }
+  .pdp--pick.is-none .up__priceRow{ height:0; padding-top:0; opacity:0; visibility:hidden; overflow:hidden;
+    transition:height .36s cubic-bezier(.32,.72,0,1), padding .36s cubic-bezier(.32,.72,0,1), opacity .12s ease, visibility 0s .12s; }
   .pdp .up-pf__fx{ scale:.55; }          /* the sparkles have only the margin to fly in */
   /* the price wave means a discount: a chosen pack, or a product on sale */
   .pdp .up__hl{ opacity:0; transition:opacity .2s ease; }
@@ -2140,7 +2147,7 @@
   .pc--pdp{ cursor:pointer; }
   .pc--pdp .pc__thumb:focus:not(:focus-visible){ outline:none; }
   .pc--pdp .pc__thumb:focus-visible{ outline:2px solid #2f6bff; outline-offset:-2px; }
-  @media (prefers-reduced-motion: reduce){ .pdp__ring, .pdp__qty, .pdp__qty button, .pdp--pick .pdp__totL, .pdp--pick .up__final{ transition:none; } }
+  @media (prefers-reduced-motion: reduce){ .pdp__ring, .pdp__qty, .pdp__qty button, .pdp--pick .pdp__totL, .pdp--pick .up__final, .pdp--pick .up__foot, .pdp--pick .up__priceRow, .pdp--pick.is-none .up__priceRow{ transition:none; } }
 </style>
 </head>
 <body>
@@ -4756,6 +4763,13 @@
   }
   ['pointerdown', 'wheel', 'touchstart'].forEach(ev => pdRow.addEventListener(ev, () => cancelAnimationFrame(pdRowRaf), { passive:true }));
   const pdCart = pdEl.querySelector('.up__cart');
+  /* nothing chosen: the footer is the button alone. `now`: opening, so at once */
+  const pdFoot = [pdEl.querySelector('.up__foot'), pdEl.querySelector('.up__priceRow')];
+  function pdNone(on, now){
+    if (now) pdFoot.forEach(x => x.style.transition = 'none');
+    pdEl.classList.toggle('is-none', on);
+    if (now){ pdFoot[1].offsetHeight; pdFoot.forEach(x => x.style.transition = ''); }
+  }
   function pdBtn(text, on){ pdCart.textContent = text; pdCart.disabled = !on; }
   /* Separate lines: the cards' counters, the total of what they say, and what the
      button does, against what is in the basket. `n` is the card that
@@ -4784,6 +4798,7 @@
     const all = pieces ? fa(pieces) + ' عدد' : '';
     pdBtn(less ? (all ? 'ثبت تغییرات' : 'حذف از سبد') : 'افزودن ' + (more ? all : 'به سبد'), less || more);
     pdNow = { n, c:0, price, was };
+    pdNone(!pieces, first);
     const to = fa(price), save = was - price;
     if (first){ pdTot.innerHTML = digitCells(to); pdTot.dataset.dgValue = to; }
     else if (price !== prev.price) rollDigits(pdTot, fa(prev.price), to, Math.sign(price - prev.price));
@@ -4800,6 +4815,7 @@
      has the whole width */
   function pdSet(n, first){
     if (pdCards()){ pdDraw(n, first); return; }
+    pdNone(false, first);
     pdBtn('افزودن به سبد', true);
     const prev = pdNow, was = prev ? prev.c : 0, qty = pdEl.querySelector('.pdp__qty');
     pdNow = pdPlan(n);
