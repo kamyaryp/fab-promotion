@@ -1639,7 +1639,9 @@
   /* as wide as the toggles, never wider: the text wraps in it */
   .flags__r{ width:0; min-width:100%; padding:4px 8px 2px; color:#cfcbd8; font-size:13px; line-height:21px; }
   .flags__r > div{ display:none; }
-  .flags__r > .on{ display:block; }
+  .flags__r > .on, .flags__r > .flags__r1{ display:block; }
+  .flags__r1{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,.12); }
+  .flags__r p{ margin:0; color:#9a96a3; }
   .flags__r b{ display:block; color:#fff; font-weight:700; }
   .flags__r ul{ margin:4px 0 0; padding:0 16px 0 0; list-style:disc; }
   .flags__r li + li{ margin-top:2px; }
@@ -2305,10 +2307,10 @@
       <button type="button" data-qty="2">2 · Not linked</button>
       <button type="button" data-qty="3">3 · Linked</button>
     </div>
-    <!-- what the usability test (2 sessions each) showed of the mode that is on -->
+    <!-- what the final usability test (2 sessions each) showed of the mode that is on -->
     <div class="flags__r" dir="rtl" lang="fa" aria-live="polite">
       <div data-res="1">
-        <b>نتیجهٔ تست: ۲ از ۲ جلسه موفق</b>
+        <b>تست نهایی: ۲ از ۲ جلسه موفق</b>
         <ul>
           <li>هر دو کاربر پک را دیدند و در اولین تلاش درست اضافه کردند.</li>
           <li>خرید با ۳ لمس و در حدود ۱۰ ثانیه تمام شد.</li>
@@ -2316,18 +2318,28 @@
         </ul>
       </div>
       <div data-res="2">
-        <b>نتیجهٔ تست: ۱ از ۲ کاربر پک را ندید</b>
+        <b>تست نهایی: ۱ از ۲ کاربر پک را ندید</b>
         <ul>
           <li>تکی از قبل انتخاب شده بود؛ یک کاربر همان را ادامه داد و متوجه پک و تخفیفش نشد.</li>
           <li>۱ از ۲ کاربر بعد از افزودن به مودال برگشت.</li>
         </ul>
       </div>
       <div data-res="3">
-        <b>نتیجهٔ تست: پک دیده شد، رفتارش روشن نبود</b>
+        <b>تست نهایی: پک دیده شد، رفتارش روشن نبود</b>
         <ul>
           <li>هر دو کاربر پک را دیدند و انتخاب کردند.</li>
           <li>در یک جلسه، با زدن کارت تکی، تکی جای پک را در سبد گرفت.</li>
           <li>هر دو بعد از افزودن دوباره به مودال برگشتند.</li>
+        </ul>
+      </div>
+      <!-- the first test (10 people) had none of these modes: what it says holds for all three -->
+      <div class="flags__r1">
+        <b>تست اول: مشترک بین هر سه حالت</b>
+        <p>۱۰ نفر، روی طراحی قبلی</p>
+        <ul>
+          <li>هر ۱۰ نفر تعداد کالای داخل پک را فهمیدند؛ ۲ نفر با دقت بیشتر.</li>
+          <li>۳ نفر در مودال قبلی سردرگم شدند: تصاویر شبیه هم، ارتباط نامشخص تخفیف با کالا و حرکت خودکار.</li>
+          <li>یک نفر انتظار داشت با انتخاب پک، شمارندهٔ خود کالا هم تغییر کند. در این نسخه تغییر می‌کند.</li>
         </ul>
       </div>
     </div>
