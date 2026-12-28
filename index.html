@@ -2078,9 +2078,8 @@
   /* flag 1: the cards carry the name, so the heading takes the title's place */
   .pdp--pick:not(.pdp--v2) .pdp__title{ display:none; }
   .pdp--pick:not(.pdp--v2) .pdp__h{ margin:0 0 0 60px; min-height:44px; padding:7px 0; }
-  /* flag 2: the cards carry only count × size */
-  .pdp-o__w{ display:flex; align-items:center; gap:3px; margin:8px 8px 0; font-size:13px; line-height:20px; letter-spacing:-.2px; white-space:nowrap; }
-  .pdp-o__w svg{ flex:none; width:12px; height:12px; }
+  /* flag 2: the cards carry only «قیمت هر عدد», the label of the price under it */
+  .pdp-o__w{ margin:8px 8px 0; font-size:13px; line-height:20px; color:var(--ds-text-3); white-space:nowrap; }
   /* one offer only (a mixed pack): no carousel, the two share the width */
   .pdp--two .pdp__row{ overflow:hidden; cursor:default; }
   .pdp--two .pdp__opts{ width:100%; }
@@ -2104,6 +2103,15 @@
   .pdp .up__priceRow{ flex-direction:row; align-items:center; justify-content:space-between; gap:12px; height:36px; padding:12px 16px 0; }
   .pdp .up__final{ flex:none; }
   .pdp .up-pf{ flex:none; }
+  .pdp__totL{ display:none; }
+  /* the choices: «قیمت کل», the total and what is saved, one under the other. The
+     row keeps the saving's place, so the cards never move under the finger; with
+     no saving the other two stand in the middle of it */
+  .pdp--pick .up__priceRow{ flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; height:84px; }
+  .pdp--pick .pdp__totL{ display:block; margin-bottom:6px; font-size:13px; line-height:20px; color:var(--ds-text-3); }
+  .pdp--pick .up-pf{ margin-top:6px; }
+  .pdp--pick .pdp__totL, .pdp--pick .up__final{ transform:translateY(15px); transition:transform .32s cubic-bezier(.32,.72,0,1); }
+  .pdp--pick.is-pack .pdp__totL, .pdp--pick.is-pack .up__final{ transform:none; }
   .pdp .up-pf__fx{ scale:.55; }          /* the sparkles have only the margin to fly in */
   /* the price wave means a discount: a chosen pack, or a product on sale */
   .pdp .up__hl{ opacity:0; transition:opacity .2s ease; }
@@ -2132,7 +2140,7 @@
   .pc--pdp{ cursor:pointer; }
   .pc--pdp .pc__thumb:focus:not(:focus-visible){ outline:none; }
   .pc--pdp .pc__thumb:focus-visible{ outline:2px solid #2f6bff; outline-offset:-2px; }
-  @media (prefers-reduced-motion: reduce){ .pdp__ring, .pdp__qty, .pdp__qty button{ transition:none; } }
+  @media (prefers-reduced-motion: reduce){ .pdp__ring, .pdp__qty, .pdp__qty button, .pdp--pick .pdp__totL, .pdp--pick .up__final{ transition:none; } }
 </style>
 </head>
 <body>
@@ -4594,7 +4602,7 @@
   /* Usability flag: what the quantity button counts, for a product with «×N» packs.
      In 2 and 3 the basket has one kind of it, singles or one size of pack.
        1 (default), separate lines: every card has its own counter on it, and the
-          button adds them all at once («افزودن ۱ پک و ۳ عدد»), each to a line of
+          button adds them all at once («افزودن ۷ عدد»), each to a line of
           its own, so singles and packs are in the basket side by side. Until then
           the counts are only the sheet's (`pdDraft`).
        2, not linked: every card has its own count, in its own unit («۲ عدد»,
@@ -4640,7 +4648,6 @@
   window.hcLinkedPack = (id, qty) => PD_BASE[id] && PD_BASE[id].base === id && pdLinked(id) && hcProduct(id).packs[qty] || null;
 
   const PD_MINUS = HC_MINUS, PD_PLUS = HC_PLUS;
-  const PD_X = '<svg viewBox="0 0 12 12" role="img" aria-label="ضربدر"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
   /* In the basket a product and each of its packs are products of their own, with
      their own lines. The product's home card shows how many pieces there are of
      it in all, a pack's card how many of that pack. */
@@ -4672,6 +4679,7 @@
         <button class="up__x" type="button" data-pd="close" aria-label="بستن"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M13.4101 12.0063L17.7001 7.71626C18.0901 7.32626 18.0901 6.69626 17.7001 6.30626C17.3101 5.91626 16.6801 5.91626 16.2901 6.30626L12.0001 10.5963L7.71006 6.29628C7.32006 5.90628 6.68006 5.90628 6.29006 6.29628C5.90006 6.68628 5.90006 7.32628 6.29006 7.71628L10.5801 12.0063L6.29006 16.2963C5.90006 16.6863 5.90006 17.3163 6.29006 17.7063C6.49006 17.9063 6.74006 17.9963 7.00006 17.9963C7.26006 17.9963 7.51006 17.8963 7.71006 17.7063L12.0001 13.4163L16.2901 17.7063C16.4901 17.9063 16.7401 17.9963 17.0001 17.9963C17.2601 17.9963 17.5101 17.8963 17.7101 17.7063C18.1001 17.3163 18.1001 16.6863 17.7101 16.2963L13.4201 12.0063H13.4101Z"/></svg></button>
         <div class="up__foot">
           <div class="up__priceRow">
+            <span class="pdp__totL">قیمت کل</span>
             <div class="up__final">
               <div class="up__finalRow"><b class="up__tot"></b><span class="toman-mark" role="img" aria-label="تومان">${TOMAN_SVG}</span></div>
               <span class="up__hl" aria-hidden="true"></span>
@@ -4714,13 +4722,16 @@
     /* the product's own name, a pack's with the badge's «×N» before it. Prices
        and the saving here are of one piece; the whole order's are in the footer */
     const one = (o, v) => Math.round(v / (o.pack || 1));
-    /* flag 2: «۴ × ۱۸۰ گرمی»; without a size, «۴ عدد» */
-    const size = n => p.unit ? `<span>${fa(n)}</span>${PD_X}<span>${p.unit}</span>` : `${fa(n)} عدد`;
-    const opt = (n, o) => (cards ? `<div class="pdp-o" data-n="${n}" role="group">` : `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`)
+    /* flag 2: every price says it is of one piece, and the price before is left out,
+       being the single's on every pack. The count is in the badge, so a screen
+       reader gets it as the card's name: «۴ × ۱۸۰ گرمی»; without a size, «۴ عدد» */
+    const size = n => p.unit ? `${fa(n)} × ${p.unit}` : `${fa(n)} عدد`;
+    const name = n => v2 ? ` aria-label="${size(n)}"` : '';
+    const opt = (n, o) => (cards ? `<div class="pdp-o" data-n="${n}" role="group"${name(n)}>` : `<button class="pdp-o" type="button" data-n="${n}" aria-pressed="false">`)
       + `<span class="pdp-o__m">${o.pack ? stk(o.img, o.pack) : `<img src="${HC_IMG[o.img]}" alt="" draggable="false">`}`
       + (n !== 1 ? `<span class="pc__ring" aria-hidden="true">${SEAL_HTML(o.pack || 'deal')}</span><span class="pc__off">-${fa(offPct(o))} ٪</span>` : '') + (cards ? hcCounter() : '') + `</span>`
-      + (v2 ? `<span class="pdp-o__w">${size(n)}</span>` : `<span class="pdp-o__t">${o.pack ? hcTimes(o.pack) : n === 'mix' ? 'پک ' : ''}${o.full || o.title}</span>`)
-      + (n !== 1 ? `<span class="price has-was"><span class="price-main">${money(one(o, o.price))}</span><span class="price-was">${fa(one(o, o.was))}</span></span>`
+      + (v2 ? `<span class="pdp-o__w">قیمت هر عدد</span>` : `<span class="pdp-o__t">${o.pack ? hcTimes(o.pack) : n === 'mix' ? 'پک ' : ''}${o.full || o.title}</span>`)
+      + (n !== 1 ? `<span class="price has-was"><span class="price-main">${money(one(o, o.price))}</span>${v2 ? '' : `<span class="price-was">${fa(one(o, o.was))}</span>`}</span>`
                    + `<span class="pdp-o__s">${fa(one(o, o.was) - one(o, o.price))} تومان سود</span>`
                  : `<span class="price"><span class="price-main">${money(o.price)}</span></span>`) + (cards ? '</div>' : '</button>');
     pdOpts.innerHTML = !pick ? ''
@@ -4760,17 +4771,17 @@
       o.classList.toggle('is-on', q > 0);
       if (first && o.dataset.n === n) pdGlide(o, true);
     });
-    let price = 0, was = 0, packs = 0, ones = 0, less = false, more = false;
+    let price = 0, was = 0, pieces = 0, less = false, more = false;
     for (const id in pdDraft){
       const p = hcProduct(id), q = pdDraft[id], d = q - have[id];
       price += p.price * q; was += (p.was || p.price) * q;
       if (d < 0) less = true;
       if (d > 0) more = true;
-      if (id === pdBase) ones += q; else packs += q;
+      pieces += q * (p.pack || 1);
     }
-    /* the button says the cards' own counts, not only what is new in them, so the
-       cards, the price and the button are one number */
-    const all = [packs && fa(packs) + ' پک', ones && fa(ones) + ' عدد'].filter(Boolean).join(' و ');
+    /* the button says all the pieces on the cards, a pack as the pieces in it, not
+       only what is new, so it goes with the total and the home card's count */
+    const all = pieces ? fa(pieces) + ' عدد' : '';
     pdBtn(less ? (all ? 'ثبت تغییرات' : 'حذف از سبد') : 'افزودن ' + (more ? all : 'به سبد'), less || more);
     pdNow = { n, c:0, price, was };
     const to = fa(price), save = was - price;
