@@ -2112,6 +2112,8 @@
   .pdp--pick .up-pf{ margin-top:6px; }
   .pdp--pick .pdp__totL, .pdp--pick .up__final{ transform:translateY(15px); transition:transform .32s cubic-bezier(.32,.72,0,1); }
   .pdp--pick.is-pack .pdp__totL, .pdp--pick.is-pack .up__final{ transform:none; }
+  /* being made ready to open: everything is at its place at once */
+  .pdp.is-still *{ transition:none !important; }
   /* nothing chosen yet: no line, no price, only the button. The sheet is that much
      shorter and grows when the first one is added */
   .pdp--pick .up__foot{ transition:border-color .2s ease; }
@@ -2316,7 +2318,7 @@
     </div>
   </div>
 
-  <!-- usability flags: wide screens only; ?sheet=1|2 or ?qty=1|2|3 in the link sets one and hides this -->
+  <!-- usability flags: wide screens only; ?sheet=1|2, ?qty=1|2|3 or ?auto=0|1 in the link sets one and hides this -->
   <div class="flags" id="flags">
     <span class="flags__h">Usability flags</span>
     <div class="seg" role="group" aria-label="Pack sheet">
@@ -2328,6 +2330,7 @@
       <button type="button" data-qty="2">2 · Not linked</button>
       <button type="button" data-qty="3">3 · Linked</button>
     </div>
+    <label class="sw" id="swAuto"><input type="checkbox"><span class="dot"></span><span>Auto Addition</span></label>
     <!-- what the final usability test (2 sessions each) and the synthetic one (15 simulated
          shoppers each) showed of the mode that is on; the reports are next to this file -->
     <div class="flags__r" dir="rtl" lang="fa" aria-live="polite">
@@ -4493,7 +4496,7 @@
     const c = hit.closest('.ctr'), q = c._q || 0;
     /* a product with packs, by count or mixed, is chosen and counted in its own
        page: + and the red amount only open it, nothing is added on the way */
-    if (pdPacked(c.closest('.pc').dataset.id)){ openPdp(c.closest('.pc')); return; }
+    if (pdPacked(c.closest('.pc').dataset.id)){ openPdp(c.closest('.pc'), true); return; }
     if (hit.classList.contains('ctr__hit--plus')){
       if (c.classList.contains('compact')){ ctrSet(c, q, 0); return; }
       if (q >= HC_MAX) return;
@@ -4624,6 +4627,14 @@
   let pdQtyV = pdQtyAsk === '2' || pdQtyAsk === '3' ? +pdQtyAsk : 1;
   const pdCards = () => pdQtyV === 1 && pdPacked(pdBase);
   const pdLinked = (base = pdBase) => pdQtyV === 3 && !!hcProduct(base).packs;
+  /* Usability flag, off by default: «Auto Addition». The + of a card on the home that
+     opens the sheet also puts the first one in, a moment after the sheet has
+     arrived, as if the shopper had tapped it there: the single, or on «پک‌های
+     به‌صرفه» the pack that was tapped. Not when the basket has the product already,
+     nor on opening by the photo. ?auto=1 in the link, or the panel. */
+  const pdAutoAsk = new URLSearchParams(location.search).get('auto');
+  let pdAutoV = pdAutoAsk === '1';
+  const PD_AUTO_WAIT = 140;            /* ms, after the sheet is still */
   /* any card's id → { base, q }: the product itself, or the pack it is a pack of */
   const PD_BASE = {};
   Object.keys(HC_BY_ID).forEach(id => {
@@ -4904,25 +4915,44 @@
     };
     step(t0);
   }
+  /* The first tap in the sheet, or closing it, calls the automatic one off. While
+     a finger is down it waits: that tap may be on the same + */
+  let pdAutoT = 0, pdAutoOn = false, pdDown = false;
+  const pdAutoOff = () => { pdAutoOn = false; clearTimeout(pdAutoT); };
+  ['pointerdown', 'pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { pdDown = ev === 'pointerdown'; }, true));
+  function pdAuto(n){
+    if (!pdAutoOn) return;
+    clearTimeout(pdAutoT);
+    pdAutoT = setTimeout(() => { if (pdDown) pdAuto(n); else { pdAutoOff(); pdFirst(n); } }, PD_AUTO_WAIT);
+  }
+  function pdFirst(n){
+    if (pdCards()) pdCount(n, 1);
+    else { pdAddedAt = performance.now(); pdAdd(n); pdSet(n); }
+  }
   /* On the card's own product, with what the basket has of it (a product that is
      there only as a pack opens on that pack) */
-  function openPdp(card){
+  function openPdp(card, plus){
     if (pdEl.classList.contains('show')) return;
     const id = card.dataset.id, base = PD_BASE[id].base, p = hcProduct(base);
     pdCard = card; pdBase = base; pdNow = pdDraft = null; pdHad = pdLines();
     const all = ['1', ...Object.keys(p.packs || {}), ...(p.mix ? ['mix'] : [])];
     let n = id !== base ? all.find(n => pdId(n) === id) : all.find(n => lineOf(pdId(n))) || '1';
+    pdEl.classList.add('is-still');
     pdBuild(base);
     pdEl.querySelector('.pdp__scroll').scrollTop = 0;
     if (pdLinked() && pdPieces(base)) n = pdCardOf();
     pdSet(n, true);
     pdEl.setAttribute('aria-hidden', 'false');
     pdEl.classList.add('show', 'on');
-    pdMove(true);
+    pdSheet.offsetHeight; pdEl.classList.remove('is-still');
+    pdAutoOff();
+    pdAutoOn = plus && pdAutoV && !pdPieces(base) && !(p.mix && lineOf(p.mix));
+    pdMove(true, () => pdAuto(n));
     pdSheet.focus({ preventScroll:true });
   }
   function closePdp(done){
     if (!pdEl.classList.contains('on')) return;
+    pdAutoOff();
     pdEl.classList.remove('on');
     pdEl.setAttribute('aria-hidden', 'true');
     if (pdEl.contains(document.activeElement)) document.activeElement.blur();
@@ -4971,6 +5001,7 @@
   }
   pdEl.addEventListener('click', e => {
     if (!pdEl.classList.contains('on')) return;
+    pdAutoOff();
     const o = e.target.closest('.pdp-o');
     if (o && pdCards()){
       /* the photo or the text of a card with nothing on it is its first + */
@@ -4992,13 +5023,17 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdp(); });
   /* the flag's panel; an open sheet changes over in place */
   const flagsEl = document.getElementById('flags');
-  flagsEl.classList.toggle('is-set', pdAsk !== null || pdQtyAsk !== null);
+  flagsEl.classList.toggle('is-set', pdAsk !== null || pdQtyAsk !== null || pdAutoAsk !== null);
   const flagPaint = () => {
     flagsEl.querySelectorAll('button').forEach(b => { const on = b.dataset.qty ? +b.dataset.qty === pdQtyV : +b.dataset.sheet === pdSheetV; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     flagsEl.querySelectorAll('[data-res]').forEach(r => r.classList.toggle('on', +r.dataset.res === pdQtyV));
+    swAuto.classList.toggle('on', pdAutoV); swAuto.querySelector('input').checked = pdAutoV;
   };
+  const swAuto = document.getElementById('swAuto');
+  swAuto.querySelector('input').addEventListener('change', e => { pdAutoV = e.target.checked; if (!pdAutoV) pdAutoOff(); flagPaint(); });
   flagsEl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return;
+    pdAutoOff();
     if (b.dataset.qty){ pdQtyV = +b.dataset.qty; pdDraft = null; } else pdSheetV = +b.dataset.sheet;
     flagPaint();
     /* what is in the basket already goes by the new rule too: linked, all of it;
