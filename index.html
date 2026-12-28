@@ -4634,11 +4634,13 @@
        3, linked: one count of pieces, and the cards go with it. ۴, ۶ and ۱۰ pieces
           are the pack of that many, any other count is singles; «۴ عدد» is four
           pieces, never four packs.
-     A mixed pack is another product: counted as in 1 or 2, and it can be beside singles.
+     A mixed pack (X with Y) is not a count of X but another product, with an id of its
+     own: in all three the two are chosen between as in 2, each with its own count and
+     price, never added up. It can be in the basket beside X.
      ?qty=1, 2 or 3 in the link, or the panel. */
   const pdQtyAsk = new URLSearchParams(location.search).get('qty');
   let pdQtyV = pdQtyAsk === '2' || pdQtyAsk === '3' ? +pdQtyAsk : 1;
-  const pdCards = () => pdQtyV === 1 && pdPacked(pdBase);
+  const pdCards = () => pdQtyV === 1 && !!hcProduct(pdBase).packs;
   const pdLinked = (base = pdBase) => pdQtyV === 3 && !!hcProduct(base).packs;
   /* Usability flag, off by default: «Auto Addition». The + of a card on the home that
      opens the sheet also puts the first one in, as soon as the sheet is all but
@@ -4681,10 +4683,10 @@
   const PD_MINUS = HC_MINUS, PD_PLUS = HC_PLUS;
   /* In the basket a product and each of its packs are products of their own, with
      their own lines. The product's home card shows how many pieces there are of
-     it in all, a pack's card how many of that pack. */
+     it in all, not counting a mixed pack, and a pack's card how many of that pack. */
   const pdPacked = id => { const p = hcProduct(PD_BASE[id].base); return !!(p.packs || p.mix); };
   const pdIds = base => { const p = hcProduct(base); return [base, ...Object.values(p.packs || {}), ...(p.mix ? [p.mix] : [])]; };
-  const pdPieces = base => pdIds(base).reduce((s, id) => { const l = lineOf(id); return s + (l ? l.qty * (hcProduct(id).pack || 1) : 0); }, 0);
+  const pdPieces = base => pdIds(base).reduce((s, id) => { const l = id !== hcProduct(base).mix && lineOf(id); return s + (l ? l.qty * (hcProduct(id).pack || 1) : 0); }, 0);
   function pdSync(base){
     pdIds(base).forEach(id => {
       const c = homeEl.querySelector(`.pc[data-id="${id}"] .ctr`); if (!c) return;
@@ -4850,7 +4852,8 @@
     if (pdCards()){ pdDraw(n, first); return; }
     pdNone(false, first);
     /* here every tap is in the basket at once: opened again, the button only closes */
-    pdBtn(pdPacked(pdBase) && Object.values(pdHad).some(q => q > 0) && pdPieces(pdBase) ? 'ثبت تغییرات' : 'افزودن به سبد', true);
+    const again = hcProduct(pdBase).mix ? pdHad[pdId(n)] > 0 && lineOf(pdId(n)) : pdPacked(pdBase) && Object.values(pdHad).some(q => q > 0) && pdPieces(pdBase);
+    pdBtn(again ? 'ثبت تغییرات' : 'افزودن به سبد', true);
     const prev = pdNow, was = prev ? prev.c : 0, qty = pdEl.querySelector('.pdp__qty');
     pdNow = pdPlan(n);
     const q = pdNow.c;
