@@ -2156,7 +2156,8 @@
   .pdp--pick .pdp__sum{ grid-column:3; justify-self:end; display:block; box-sizing:border-box; height:28px; min-width:28px; margin-right:6px; padding:0 7px; border-radius:999px;
     background:#fff; color:#ed1944; font-size:15px; line-height:28px; font-weight:700; text-align:center; }
   .pdp--pick .up__cart:disabled .pdp__sum{ color:#737373; }
-  .pdp--pick.is-none .pdp__sum{ display:none; }
+  /* not for a mixed pack: another product, there is nothing to add up */
+  .pdp--pick.is-none .pdp__sum, .pdp--two .pdp__sum{ display:none; }
   @media (max-width:359px){ .pdp--pick:not(.is-zero) .up__cart{ font-size:13px; padding:0 8px; } .pdp--pick:not(.is-zero) .pdp__qty{ width:116px; margin-left:8px; padding:0 12px; } }
   /* a home card that opens it */
   .pc--pdp{ cursor:pointer; }
