@@ -2107,7 +2107,7 @@
   .pdp .up__final{ flex:none; }
   .pdp .up-pf{ flex:none; }
   .pdp__totL{ display:none; }
-  /* the choices: «جمع ۵ عدد», the total and what is saved, one under the other. The
+  /* the choices: «جمع (×۵)», the total and what is saved, one under the other. The
      row keeps the saving's place, so the cards never move under the finger; with
      no saving the other two stand in the middle of it */
   .pdp--pick .pdp__opts{ padding-bottom:6px; }
@@ -4788,7 +4788,7 @@
   /* over the total: how many pieces it is for, a pack as the pieces in it. Back at
      none it stays as it was while the row folds away */
   const pdTotL = pdEl.querySelector('.pdp__totL');
-  function pdSum(pieces){ if (pieces) pdTotL.textContent = `جمع ${fa(pieces)} عدد`; }
+  function pdSum(pieces){ if (pieces) pdTotL.innerHTML = `جمع (<bdi dir="ltr">×${fa(pieces)}</bdi>)`; }
   function pdBtn(text, on){ pdCart.textContent = text; pdCart.disabled = !on; }
   /* Separate lines: the cards' counters, the total of what they say, and what the
      button does, against what is in the basket. `n` is the card that
