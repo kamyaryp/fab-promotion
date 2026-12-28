@@ -1762,6 +1762,7 @@
     font-size:13px; line-height:20px; font-weight:700; color:#000;
     direction:ltr; unicode-bidi:isolate-override; white-space:nowrap;
   }
+  .pc__off--upto{ direction:rtl; unicode-bidi:isolate; }
   /* the pack ribbon (1117:1882): the cart's ribbon shape, Blue/100 with
      Bold 11 navy along it, in the card's own corner (clipped by its r24).
      The text's centre sits 20.98px in from both edges, as in Figma. */
@@ -3835,8 +3836,8 @@
      to elsewhere; its «×N» packs come from HC_BULK, `packs`: count → id. */
   const HC_SECTIONS = [
     { title:'خواربار و تنقلات', bare:true, products:[
-      { id:'can', img:'shilton', title:'کنسرو تن ماهی در روغن شیلتون', price:330000 },
-      { id:'chips', img:'kettle', title:'کتل چیپس نمکی چی‌توز', price:100000, mix:'chipsYog' },
+      { id:'can', img:'shilton', title:'کنسرو تن ماهی در روغن شیلتون', price:330000, upto:true },
+      { id:'chips', img:'kettle', title:'کتل چیپس نمکی چی‌توز', price:100000, mix:'chipsYog', upto:true },
       { img:'kharbar-18', title:'ماکارونی پنه ریگاته تک ماکارون', price:175000 },
       { id:'rob', img:'rob', title:'رب گوجه فرنگی روژین', price:329000 },
       { img:'rice', title:'برنج ایرانی هاشمی شمال', price:476000, was:595000 },
@@ -3954,7 +3955,12 @@
   }
   /* «×N» as the badge has it, before a pack's name */
   const hcTimes = n => `<bdi dir="ltr">×${fa(n)}</bdi> `;
+  /* `upto`: the card tells what its packs give, «تا ۳۵٪» and the lowest price of
+     one piece in them. Only the card: the basket and the sheet keep p.price. */
+  const hcUpto = p => Math.max(...(p.packs ? Object.values(p.packs) : [p.mix]).map(id => offPct(HC_UP[id])));
   function hcCard(p, white, id){
+    const upto = p.upto ? hcUpto(p) : 0;
+    if (upto) p = { ...p, price:Math.round(p.price * (1 - upto / 100) / 10) * 10, was:p.price };
     const off = p.was ? (p.off || offPct(p)) : 0;
     const price = p.was
       ? `<div class="price has-was"><span class="price-main">${money(p.price)}</span><span class="price-was">${fa(p.was)}</span></div>`
@@ -3966,7 +3972,7 @@
           + `<b class="pc__mult" dir="ltr" aria-hidden="true"><i class="o">${fa(p.pack)}<span>×</span></i><i class="f">${fa(p.pack)}<span>×</span></i></b>` : '')
       + (p.deal ? `<span class="pc__ring" aria-hidden="true">${SEAL_HTML('deal')}</span>` : '')
       + `<div class="pc__media"><div class="pc__thumb">${p.pack ? stk(p.img, p.pack) : `<img src="${HC_IMG[p.img]}" alt="" draggable="false">`}</div>`
-      + (off ? `<span class="pc__off">-${fa(off)} ٪</span>` : '')
+      + (upto ? `<span class="pc__off pc__off--upto">تا ${fa(upto)}٪</span>` : off ? `<span class="pc__off">-${fa(off)} ٪</span>` : '')
       + hcCounter() + `</div>`
       + `<div class="pc__text"><div><p class="pc__title">${p.pack && !p.bare ? hcTimes(p.pack) : ''}${p.title}</p>${p.sup ? `<p class="pc__sup">${p.sup}</p>` : ''}</div>${price}</div>`
       + `</article>`;
