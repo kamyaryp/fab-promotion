@@ -1639,6 +1639,9 @@
     padding:12px; border-radius:18px; background:rgba(16,17,18,.86); border:1px solid rgba(255,255,255,.10);
     max-height:calc(100vh - 32px); overflow-y:auto; }
   .flags > *{ flex:none; }
+  /* the choices fill the row: two in halves, three by their text */
+  .flags .seg button{ flex:1 1 auto; text-align:center; }
+  .flags .seg button[data-sheet]{ flex-basis:0; }
   .flags__h{ padding:0 4px; color:#cfcbd8; font-size:12.5px; line-height:16px; }
   /* as wide as the toggles, never wider: the text wraps in it */
   .flags__r{ width:0; min-width:100%; padding:4px 8px 2px; color:#cfcbd8; font-size:13px; line-height:21px; }
@@ -2107,10 +2110,11 @@
   /* the choices: «قیمت کل», the total and what is saved, one under the other. The
      row keeps the saving's place, so the cards never move under the finger; with
      no saving the other two stand in the middle of it */
-  .pdp--pick .up__priceRow{ flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; height:84px; }
-  .pdp--pick .pdp__totL{ display:block; margin-bottom:6px; font-size:13px; line-height:20px; color:var(--ds-text-3); }
-  .pdp--pick .up-pf{ margin-top:6px; }
-  .pdp--pick .pdp__totL, .pdp--pick .up__final{ transform:translateY(15px); transition:transform .32s cubic-bezier(.32,.72,0,1); }
+  .pdp--pick .pdp__opts{ padding-bottom:6px; }
+  .pdp--pick .up__priceRow{ flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; height:74px; padding-top:8px; }
+  .pdp--pick .pdp__totL{ display:block; margin-bottom:3px; font-size:13px; line-height:20px; color:var(--ds-text-3); }
+  .pdp--pick .up-pf{ margin-top:3px; }
+  .pdp--pick .pdp__totL, .pdp--pick .up__final{ transform:translateY(13px); transition:transform .32s cubic-bezier(.32,.72,0,1); }
   .pdp--pick.is-pack .pdp__totL, .pdp--pick.is-pack .up__final{ transform:none; }
   /* being made ready to open: everything is at its place at once */
   .pdp.is-still *{ transition:none !important; }
@@ -4628,13 +4632,13 @@
   const pdCards = () => pdQtyV === 1 && pdPacked(pdBase);
   const pdLinked = (base = pdBase) => pdQtyV === 3 && !!hcProduct(base).packs;
   /* Usability flag, off by default: «Auto Addition». The + of a card on the home that
-     opens the sheet also puts the first one in, a moment after the sheet has
-     arrived, as if the shopper had tapped it there: the single, or on «پک‌های
+     opens the sheet also puts the first one in, as soon as the sheet is all but
+     there, as if the shopper had tapped it there: the single, or on «پک‌های
      به‌صرفه» the pack that was tapped. Not when the basket has the product already,
      nor on opening by the photo. ?auto=1 in the link, or the panel. */
   const pdAutoAsk = new URLSearchParams(location.search).get('auto');
   let pdAutoV = pdAutoAsk === '1';
-  const PD_AUTO_WAIT = 140;            /* ms, after the sheet is still */
+  const PD_AUTO_WAIT = 340;            /* ms from the tap: the sheet has some 15px left to glide */
   /* any card's id → { base, q }: the product itself, or the pack it is a pack of */
   const PD_BASE = {};
   Object.keys(HC_BY_ID).forEach(id => {
@@ -4920,10 +4924,10 @@
   let pdAutoT = 0, pdAutoOn = false, pdDown = false;
   const pdAutoOff = () => { pdAutoOn = false; clearTimeout(pdAutoT); };
   ['pointerdown', 'pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { pdDown = ev === 'pointerdown'; }, true));
-  function pdAuto(n){
+  function pdAuto(n, ms){
     if (!pdAutoOn) return;
     clearTimeout(pdAutoT);
-    pdAutoT = setTimeout(() => { if (pdDown) pdAuto(n); else { pdAutoOff(); pdFirst(n); } }, PD_AUTO_WAIT);
+    pdAutoT = setTimeout(() => { if (pdDown) pdAuto(n, 60); else { pdAutoOff(); pdFirst(n); } }, ms);
   }
   function pdFirst(n){
     if (pdCards()) pdCount(n, 1);
@@ -4947,7 +4951,7 @@
     pdSheet.offsetHeight; pdEl.classList.remove('is-still');
     pdAutoOff();
     pdAutoOn = plus && pdAutoV && !pdPieces(base) && !(p.mix && lineOf(p.mix));
-    pdMove(true, () => pdAuto(n));
+    pdMove(true); pdAuto(n, PD_AUTO_WAIT);
     pdSheet.focus({ preventScroll:true });
   }
   function closePdp(done){
