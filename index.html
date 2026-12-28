@@ -400,6 +400,8 @@
     -webkit-mask: var(--price-wave) 0 0 / 14px 5px repeat-x;
             mask: var(--price-wave) 0 0 / 14px 5px repeat-x;
   }
+  /* «از» before a card's lowest price: beside it, outside its wave */
+  .price-from{ display:flex; align-items:center; gap:4px; height:16px; font-size:13px; line-height:20px; font-weight:400; color:#000; white-space:nowrap; }
   .toman-mark{ flex:none; display:block; width:13px; height:8px; color:inherit; }
   .toman-mark svg{ display:block; width:100%; height:100%; }
   .toman-mark svg path{ fill:currentColor; }
@@ -3989,14 +3991,15 @@
   /* «×N» as the badge has it, before a pack's name */
   const hcTimes = n => `<bdi dir="ltr">×${fa(n)}</bdi> `;
   /* `upto`: the card tells what its packs give, «تا ۳۵٪» and the lowest price of
-     one piece in them. Only the card: the basket and the sheet keep p.price. */
+     one piece in them, «از ۲۱۴,۵۰۰» (a single one costs more). Only the card: the basket and the sheet keep p.price. */
   const hcUpto = p => Math.max(...(p.packs ? Object.values(p.packs) : [p.mix]).map(id => offPct(HC_UP[id])));
   function hcCard(p, white, id){
     const upto = p.upto ? hcUpto(p) : 0;
     if (upto) p = { ...p, price:Math.round(p.price * (1 - upto / 100) / 10) * 10, was:p.price };
     const off = p.was ? (p.off || offPct(p)) : 0;
+    const main = `<span class="price-main">${money(p.price)}</span>`;
     const price = p.was
-      ? `<div class="price has-was"><span class="price-main">${money(p.price)}</span><span class="price-was">${fa(p.was)}</span></div>`
+      ? `<div class="price has-was">${upto ? `<span class="price-from">از ${main}</span>` : main}<span class="price-was">${fa(p.was)}</span></div>`
       : `<div class="price"><span class="price-main">${money(p.price)}</span></div>`;
     return `<article class="pc ${white ? 'pc--white' : 'pc--noBg'}${off ? ' pc--off' : ''}" data-id="${id}">`
       + (p.pack ? `<span class="pc__rib" aria-hidden="true">${HC_RIB}<b dir="rtl">پک ${fa(p.pack)} تایی</b></span>`
