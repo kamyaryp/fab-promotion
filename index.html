@@ -2129,7 +2129,8 @@
   .pdp.is-pack .up__hl{ opacity:1; }
   .pdp__fab{ display:flex; padding:16px; }
   /* jet-home's .bs-counter: 138 × 52, a hairline edge and a light from the top.
-     At zero it folds away and the button has the whole width */
+     Where the cards have counters of their own there is none, and the button has the
+     whole width */
   .pdp__qty{ position:relative; flex:none; width:138px; height:52px; margin-left:16px; padding:0 16px; border-radius:999px; background:#f5f5f5;
     box-shadow:inset 0 4px 8px #ffffffb3, inset 0 0 0 .5px #d6d6d6; display:flex; align-items:center; justify-content:space-between;
     transition:width .36s cubic-bezier(.32,.72,0,1), margin .36s cubic-bezier(.32,.72,0,1), padding .36s cubic-bezier(.32,.72,0,1), opacity .2s ease, visibility 0s; }
@@ -4660,14 +4661,16 @@
     if (HC_BY_ID[id].mix) PD_BASE[HC_BY_ID[id].mix] = { base:id, q:1 };
   });
   /* A card, `n` (1, the count of a pack, or 'mix'), as the basket has it: `c` is
-     the number the counter shows. The prices are for what is in the basket, or
-     for the card itself while there is none. */
+     how many are in the basket, and `q` the number the counter shows. While there
+     is none, that is `k`, how many the button will add: one of the card unless + has
+     made it more (linked, in pieces). The prices are for `q`. */
   const pdId = n => { const p = hcProduct(pdBase); return n === 'mix' ? p.mix : n === '1' ? pdBase : p.packs[n]; };
-  function pdPlan(n){
-    const all = pdLinked() && pdPieces(pdBase), qty = id => (lineOf(id) || { qty:0 }).qty, one = pdId(n);
-    const list = all ? pdIds(pdBase).map(id => [id, qty(id)]) : [[one, qty(one) || 1]];
+  function pdPlan(n, k){
+    const linked = pdLinked(), one = pdId(n), have = pdLines(), c = linked ? pdPieces(pdBase) : have[one];
+    const q = c || k || (linked ? +n : 1);
+    const list = linked ? Object.entries(c ? have : pdSplit(q)) : [[one, q]];
     const sum = k => list.reduce((s, [id, q]) => s + (hcProduct(id)[k] || hcProduct(id).price) * q, 0);
-    return { n, c: pdLinked() ? all : qty(one), price:sum('price'), was:sum('was') };
+    return { n, c, q, price:sum('price'), was:sum('was') };
   }
   /* linked: the card that goes with what is in the basket */
   function pdCardOf(){
@@ -4733,7 +4736,7 @@
   const pdEl = document.getElementById('pdp'), pdSheet = pdEl.querySelector('.pdp__sheet'),
         pdScrim = pdEl.querySelector('.up__scrim'), pdTot = pdEl.querySelector('.up__tot'), pdPf = pdEl.querySelector('.up-pf'),
         pdN = pdEl.querySelector('.pdp__n'), pdRow = pdEl.querySelector('.pdp__row'), pdOpts = pdEl.querySelector('.pdp__opts'), pdMinus = pdEl.querySelector('[data-pd="minus"]');
-  let pdBase = null, pdCard = null, pdNow = null, pdHad = null, pdDraft = null, pdAddedAt = 0;
+  let pdBase = null, pdCard = null, pdNow = null, pdHad = null, pdDraft = null;
 
   function pdBuild(base){
     const p = hcProduct(base), t = PD_TEXT[base] || PD_TEXT[p.img];
@@ -4847,27 +4850,27 @@
     pdDraft[id] = Math.min(HC_MAX, Math.max(0, pdDraft[id] + d));
     pdDraw(n);
   }
-  /* Choose card `n` and show it. Not in the basket: no counter, and the button
-     has the whole width */
-  function pdSet(n, first){
+  /* Choose card `n` and show it. The counter is always beside the button, before
+     anything is added too: then it says how many the button adds (`k`) */
+  function pdSet(n, first, k){
     if (pdCards()){ pdDraw(n, first); return; }
     pdNone(false, first);
-    /* here every tap is in the basket at once: opened again, the button only closes */
-    const again = hcProduct(pdBase).mix ? pdHad[pdId(n)] > 0 && lineOf(pdId(n)) : pdPacked(pdBase) && Object.values(pdHad).some(q => q > 0) && pdPieces(pdBase);
-    pdBtn(again ? 'ثبت تغییرات' : 'افزودن به سبد', true);
-    const prev = pdNow, was = prev ? prev.c : 0, qty = pdEl.querySelector('.pdp__qty');
-    pdNow = pdPlan(n);
-    const q = pdNow.c;
-    pdSum(pdLinked() && q || (q || 1) * (hcProduct(pdId(n)).pack || 1), first);
+    pdBtn('افزودن به سبد', true);
+    const prev = pdNow, was = prev ? prev.q : 0, qty = pdEl.querySelector('.pdp__qty');
+    pdNow = pdPlan(n, k);
+    const { c, q } = pdNow;
+    pdSum(pdLinked() ? q : q * (hcProduct(pdId(n)).pack || 1), first);
     pdEl.querySelector('.pdp__u').textContent = !pdPacked(pdBase) ? '' : n === '1' || pdLinked() ? 'عدد' : 'پک';
     if (first) qty.style.transition = 'none';           /* opening: as it is, at once */
-    pdEl.classList.toggle('is-zero', !q);
+    pdEl.classList.remove('is-zero');
     if (first){ qty.offsetWidth; qty.style.transition = ''; }
-    if (q && (first || !was)){ pdN.innerHTML = digitCells(fa(q)); pdN.dataset.dgValue = fa(q); }
-    else if (q && was !== q) rollDigits(pdN, fa(was), fa(q), Math.sign(q - was));
+    if (first || !was){ pdN.innerHTML = digitCells(fa(q)); pdN.dataset.dgValue = fa(q); }
+    else if (was !== q) rollDigits(pdN, fa(was), fa(q), Math.sign(q - was));
     pdEl.querySelector('[data-pd="plus"]').disabled = q >= HC_MAX;
-    /* at one, − is the bin, as in the cart */
-    const bin = q <= 1;
+    /* at one, − is the bin, as in the cart; not in the basket yet, there is nothing to
+       take out */
+    const bin = c === 1;
+    pdMinus.disabled = !c && q <= 1;
     if (first || pdMinus._bin !== bin){ pdMinus._bin = bin; pdMinus.innerHTML = bin ? BIN_SVG : PD_MINUS; pdMinus.setAttribute('aria-label', bin ? 'حذف از سبد' : 'کاهش'); }
     pdOpts.querySelectorAll('.pdp-o').forEach(o => {
       const on = o.dataset.n === n;
@@ -4955,7 +4958,7 @@
   }
   function pdFirst(n){
     if (pdCards()) pdCount(n, 1);
-    else { pdAddedAt = performance.now(); pdAdd(n); pdSet(n); }
+    else { pdAdd(n); pdSet(n); }
   }
   /* On the card's own product, with what the basket has of it (a product that is
      there only as a pack opens on that pack) */
@@ -5006,19 +5009,23 @@
     window.hcFromCart(pdBase, (lineOf(pdBase) || { qty:0 }).qty);
     pushBasket();
   }
+  /* what the counter says, of a card that is not in the basket */
   function pdAdd(n){
-    if (pdLinked()){ pdWrite(pdSplit(Math.min(HC_MAX, pdPieces(pdBase) + +n))); return; }
+    if (pdLinked()){ pdWrite(pdSplit(pdNow.q)); return; }
     const to = pdLines(), id = pdId(n);
     if (pdQtyV === 2 && hcProduct(pdBase).packs) for (const k in to) if (k !== id) to[k] = 0;      /* singles or a pack, not both */
-    to[id]++; pdWrite(to);
+    to[id] = pdNow.q; pdWrite(to);
   }
   /* + and −: one more or less of the card's own product; linked, one piece, and
-     the card that goes with the new count is chosen */
+     the card that goes with the new count is chosen. In the basket already, it is
+     changed there at once; if not, only the number is, until the button */
   function pdStep(d){
-    if (pdNow.c + d > HC_MAX) return;
+    const q = pdNow.q + d;
+    if (q > HC_MAX) return;
+    if (!pdNow.c){ if (q) pdSet(pdLinked() ? hcProduct(pdBase).packs[q] ? String(q) : '1' : pdNow.n, false, q); return; }
     if (pdLinked()){ pdWrite(pdSplit(pdNow.c + d)); pdSet(pdCardOf()); }
     else { const to = pdLines(); to[pdId(pdNow.n)] += d; pdWrite(to); pdSet(pdNow.n); }
-    if (!pdNow.c) pdSheet.focus({ preventScroll:true });      /* the counter has gone */
+    if (!pdNow.c) pdSheet.focus({ preventScroll:true });      /* the bin has gone from under it */
   }
   /* Another card: shown, with its own count. Linked, it is the count of its pack,
      so what is in the basket becomes that many */
@@ -5040,12 +5047,10 @@
     }
     if (o){ pdPick(o.dataset.n); return; }
     const b = e.target.closest('[data-pd]'); if (!b) return;
-    ({ close: () => closePdp(), plus: () => pdStep(1), minus: () => { if (pdNow.c) pdStep(-1); },
+    ({ close: () => closePdp(), plus: () => pdStep(1), minus: () => pdStep(-1),
        add: () => {
          if (pdCards()){ pdWrite(pdDraft); closePdp(); }
-         else if (!pdNow.c){ pdAddedAt = performance.now(); pdAdd(pdNow.n); pdSet(pdNow.n); }
-         /* the second tap of a double tap is not «done» */
-         else if (performance.now() - pdAddedAt > 500) closePdp();
+         else { if (!pdNow.c) pdAdd(pdNow.n); closePdp(); }
        } })[b.dataset.pd]();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdp(); });
