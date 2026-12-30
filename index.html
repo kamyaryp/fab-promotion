@@ -1014,7 +1014,7 @@
        carries the cart, so the list reads faintly through the card as it
        scrolls under — which is exactly why the design asks for the blur too. */
     /* CartFab informal · cartAndInform: the warm ramp at 88% over a 16px blur */
-    background: linear-gradient(180deg, rgba(239,238,230,.88) 0%, rgba(241,233,223,.88) 100%);
+    background: linear-gradient(180deg, rgba(239,238,230,.88) 0%, rgba(241,233,223,.88) 58.4%);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     /* always present, so switching it on cannot shift the box by a pixel */
@@ -1042,14 +1042,6 @@
      inner width, so it sits 4 in from the card all round, as drawn. */
   .fab.open{ padding:12px 8px 4px; margin:-12px -8px 0; }
   .fab.open .main-bar{ margin-inline:-4px; }
-
-  /* The 88% fill is for showing the cart faintly through the bar. On the FAB's
-     own page there is nothing behind it but black, and 12% of black pulls the
-     card dark — so off the cart it is the same ramp, opaque. */
-  .fab:not(.cart)::before{
-    background: linear-gradient(180deg, #EFEEE6 0%, #F1E9DF 100%);
-    -webkit-backdrop-filter:none; backdrop-filter:none;
-  }
 
   /* The threshold state paints the same fade, in the warm neutral. */
   .fab.blk{
@@ -1267,10 +1259,12 @@
   /* CartFab · cartFrame: 68 tall (72 on the basket page), r999, #F5F5F5 at
      80% over a 24px blur, a 1px #D6D6D6 edge, the 0 4 16 drop and the
      elements' top light. 8 on the button's side, 16 on the other (24 in the
-     basket). Off the cart there is only black behind it, so it is opaque. */
+     basket). The 80% is what lets the progress tint read through the pill. */
   .main-bar{
     position:relative;
-    background: var(--ds-surface);
+    background: rgba(245,245,245,.8);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
     border:1px solid var(--ds-stroke);
     border-radius:999px;
     height:68px;
@@ -1285,9 +1279,6 @@
   }
   .fab.cart .main-bar{
     height:72px; padding-right:24px;
-    background: rgba(245,245,245,.8);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
   }
   /* inside the informal card the pill is the 68 of the design's informal row */
   .fab.cart.open .main-bar{ height:68px; }
@@ -1457,11 +1448,11 @@
   /* Prototype chrome, so it lives on the desk rather than in the frame — and
      being fixed, it cannot shift the bar's elevation whatever it does. */
   .tools{
-    position:fixed; left:16px; bottom:16px; z-index:50;
-    display:flex; flex-direction:column; align-items:flex-start; gap:8px;
+    flex:none; order:-1;
+    flex-direction:column; align-items:stretch; gap:8px;
     /* sized by its widest row, not by a guessed number — a fixed width left the
        segment's last button flush against the panel's edge */
-    width:max-content; margin:0;
+    margin:0;
     padding:12px; border-radius:18px;
     background:rgba(16,17,18,.86);
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
@@ -1635,11 +1626,23 @@
   .done__box svg{ width:88px; height:88px; }
   .done.on .done__box svg{ animation: av-in .55s cubic-bezier(.3,1.5,.5,1) .12s both; }
 
-  /* the designer's panel: only with ?tools in the address */
+  /* the bar's panel, above the flags: wide screens only, and like
+     them gone from a link that sets a flag. ?tools shows it anywhere, with the
+     pack badge's row. */
   .tools{ display:none; }
-  .flags{ position:fixed; left:16px; top:16px; z-index:50; display:none; flex-direction:column; gap:8px;
+  .tools .sw, .tools .seg button{ flex:1 1 auto; }
+  .tools .seg{ flex:1 1 auto; }
+  .tools .seg button{ padding-inline:8px; }
+  #numPct{ flex:1 1 auto; justify-content:center; }
+  .tools__hint{ width:0; min-width:100%; padding:0 4px; color:#a29dae; font-size:12px; line-height:18px; }
+  .tools__hint:not(.on), html:not(.show-tools) .tools-extra{ display:none; }
+  /* every setting in one column on the right: the bar's, then the flags */
+  .desk{ position:fixed; right:16px; top:16px; z-index:50; max-height:calc(100vh - 32px);
+    display:flex; flex-direction:column; gap:8px; width:max-content; pointer-events:none; }
+  .desk > *{ pointer-events:auto; }
+  .flags{ min-height:0; display:none; flex-direction:column; gap:8px;
     padding:12px; border-radius:18px; background:rgba(16,17,18,.86); border:1px solid rgba(255,255,255,.10);
-    max-height:calc(100vh - 32px); overflow-y:auto; }
+    overflow-y:auto; }
   .flags > *{ flex:none; }
   /* the choices fill the row: two in halves, three by their text */
   .flags .seg button{ flex:1 1 auto; text-align:center; }
@@ -1657,7 +1660,7 @@
   .flags__r small{ display:block; font-size:12px; line-height:18px; color:#a29dae; }
   .flags__r a{ display:inline-block; margin-top:4px; padding:2px 0; color:#8ec5ff; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
   .flags__r a:hover{ color:#fff; }
-  @media (min-width:1024px){ .flags:not(.is-set), .show-tools .flags{ display:flex; } }
+  @media (min-width:1024px){ .flags:not(.is-set), .flags:not(.is-set) ~ .tools, .show-tools .flags{ display:flex; } }
   .show-tools .tools{ display:flex; }
 
   /* it is used with a finger: no text selection, tap flashes or rubber-banding */
@@ -1673,7 +1676,7 @@
     .phone{ position:fixed; inset:0; width:100%; height:auto; min-height:0; border-radius:0; }
     .home{ padding-top:calc(8px + env(safe-area-inset-top)); }
     .cart-head{ height:auto; padding-top:max(20px, env(safe-area-inset-top)); }
-    .tools{ transform:scale(.8); transform-origin:0 100%; left:8px; bottom:100px; }
+    .tools{ position:fixed; width:max-content; transform:scale(.8); transform-origin:0 100%; left:8px; right:auto; top:auto; bottom:100px; }
   }
   /* narrow phones: the shop's name and the offer's one-line reason stay whole */
   @media (max-width:380px){
@@ -2337,6 +2340,7 @@
   </div>
 
   <!-- usability flags: wide screens only; ?sheet=1|2, ?qty=1|2|3 or ?upsell=0|1 in the link sets one and hides this -->
+  <div class="desk">
   <div class="flags" id="flags">
     <span class="flags__h">Usability flags</span>
     <div class="seg" role="group" aria-label="Pack sheet">
@@ -2430,7 +2434,9 @@
     </div>
   </div>
 
-  <div class="tools"><!-- shown with ?tools -->
+  <!-- the bar's promotions and thresholds: FAB states on the home, cart states in the cart -->
+  <div class="tools">
+    <span class="flags__h">FAB promotions &amp; threshold</span>
     <!-- whichever phase you are in owns this slot; the other one is not there -->
     <div class="tool-stack">
       <div class="tools-row layer" id="fabTools">
@@ -2438,7 +2444,6 @@
         <label class="sw" id="swProg"><input type="checkbox"><span class="dot"></span><span>Progress</span></label>
       </div>
       <div class="tools-row layer" id="cartTools">
-        <button class="replay-btn" id="backBtn">← Back</button>
         <div class="seg" id="seg">
           <button type="button" data-m="none">Default</button>
           <button type="button" data-m="blk">Threshold</button>
@@ -2454,8 +2459,9 @@
       <button class="replay-btn" id="replay">↻ Replay</button>
       <label class="num" id="numPct"><span>Fill</span><input type="number" min="0" max="100" step="1" value="65"><i>%</i></label>
     </div>
-    <!-- the home's «پک‌های به‌صرفه» badge -->
-    <div class="tools-row">
+    <p class="tools__hint on" id="toolsHint" dir="rtl" lang="fa">نوار سبد با اولین کالا ظاهر می‌شود.</p>
+    <!-- the home's «پک‌های به‌صرفه» badge: only with ?tools -->
+    <div class="tools-row tools-extra">
       <label class="num"><span>Pack badge</span><select id="packStyle">
         <option value="1" disabled>Style 1 · ribbon</option>
         <option value="2" selected>Style 2 · seal</option>
@@ -2464,6 +2470,7 @@
       <label class="sw is-dis" id="swCoin"><input type="checkbox" disabled><span class="dot"></span><span>Coin flip</span></label>
       <label class="sw is-dis" id="swMorph"><input type="checkbox" disabled><span class="dot"></span><span>Liquid</span></label>
     </div>
+  </div>
   </div>
 
 <!-- lottie-web (light/SVG build), MIT licensed — inlined so the prototype stays
@@ -2482,16 +2489,9 @@
 ]]></style>
 <defs><linearGradient id="ecW7iAS4wO32-fill" x1="8.50353" y1="6.20181" x2="6.91387" y2="7.79147" spreadMethod="pad" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0)"><stop id="ecW7iAS4wO32-fill-0" offset="0%" stop-color="#f5f5f5"/><stop id="ecW7iAS4wO32-fill-1" offset="100%" stop-color="#999"/></linearGradient><linearGradient id="ecW7iAS4wO33-fill" x1="8.28464" y1="8.37542" x2="19.0802" y2="19.0347" spreadMethod="pad" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0)"><stop id="ecW7iAS4wO33-fill-0" offset="0%" stop-color="#fd5c68"/><stop id="ecW7iAS4wO33-fill-1" offset="100%" stop-color="#ed1944"/></linearGradient><linearGradient id="ecW7iAS4wO34-fill" x1="7.79535" y1="6.91026" x2="5.75992" y2="8.94569" spreadMethod="pad" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 0)"><stop id="ecW7iAS4wO34-fill-0" offset="0%" stop-color="#f5f5f5"/><stop id="ecW7iAS4wO34-fill-1" offset="100%" stop-color="#999"/></linearGradient></defs><g id="ecW7iAS4wO32_tr" transform="translate(35.264137,35.603925) rotate(0)"><path d="M7.3868,7.3187c-.94465-.94465-1.98475-1.56195-2.88913-1.81209-.43642-.12074-.69245-.57266-.57174-1.0091s.57266-.69245,1.0091-.57173c1.232.34078,2.51053,1.13252,3.61135,2.23334s1.89232,2.37916,2.23312,3.6111c.1207.43648-.1353.88838-.5718,1.00908s-.88834-.1353-1.00906-.5717c-.25015-.90436-.86726-1.9443-1.81184-2.8889Z" transform="scale(9.964789,9.964789) translate(-3.896217,-3.896057)" fill="url(#ecW7iAS4wO32-fill)"/></g><g id="ecW7iAS4wO33_to" transform="translate(95.178853,95.372263)"><g id="ecW7iAS4wO33_tr" transform="rotate(44.756698)"><path d="M13.8529,6.80722h-4.13643c-1.63638,0-2.93186,1.29547-2.93186,2.93186v4.13642c.02273.75.31819,1.5.86365,2.0455l5.54554,5.5455c1.0227,1.0228,2.7046,1.0228,3.7273,0l4.5455-4.5455c1.0228-1.0227,1.0228-2.7046,0-3.7273L15.9211,7.64814c-.5455-.54546-1.2955-.84092-2.0682-.84092Zm-2.841,4.20458c-.6591.6591-1.70452.6591-2.36362,0s-.6591-1.70454,0-2.36364s1.70452-.6591,2.36362,0s.6591,1.70454,0,2.36364Z" transform="scale(11.737561,11.737555) translate(-9.838581,-9.866312)" fill="url(#ecW7iAS4wO33-fill)"/></g></g><g id="ecW7iAS4wO34_tr" transform="translate(35.264137,35.535827) rotate(0)"><path d="M6.15939,8.54637C5.05856,7.44554,4.26682,6.16704,3.92605,4.93503c-.12068-.43638.13517-.88804.57148-1.00885.43646-.12072.88838.13529,1.0091.57174.25015.90437.86771,1.94424,1.81234,2.88888s1.98431,1.56192,2.88863,1.81209c.4365.12072.6925.57264.5717,1.00911-.1208.4363-.5724.6922-1.00881.5715-1.23196-.3408-2.5103-1.13236-3.6111-2.23313Z" transform="scale(9.964789,9.964789) translate(-3.896202,-3.888931)" fill="url(#ecW7iAS4wO34-fill)"/></g></svg>`;
 
-  /* The design's own 14x14 running icon is hosted on figma.com, which this
-     environment cannot reach, so the gift mark from the same set stands in.
-     Swap GIFT_ICON if you want the exact one. */
-  const GIFT_ICON = `<svg class="prog-icon" width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M1.14801 14.0947C1.14801 15.3268 1.8873 16 3.11946 16H6.78588V9.05182H1.14801V14.0947ZM7.97597 16H11.6424C12.8745 16 13.6138 15.3268 13.6138 14.0947V9.05182H7.97597V16ZM0 7.13449C0 7.92187 0.450789 8.2765 1.24417 8.2765H6.78588V4.1713H5.66791C4.3997 4.1713 3.63636 3.41398 3.63636 2.50038C3.63636 1.67092 4.23742 1.17806 5.07888 1.17806C6.04658 1.17806 6.78588 1.92337 6.78588 3.11946V4.1713H7.97597V3.11946C7.97597 1.92337 8.71528 1.17806 9.68293 1.17806C10.5244 1.17806 11.1255 1.67092 11.1255 2.50038C11.1255 3.41398 10.3621 4.1713 9.09392 4.1713H7.97597V8.2765H13.5177C14.317 8.2765 14.7618 7.92187 14.7618 7.13449V5.3133C14.7618 4.51991 14.317 4.1713 13.5177 4.1713H11.5282C12.021 3.75658 12.3156 3.16153 12.3156 2.44628C12.3156 1.00976 11.1916 0 9.74306 0C8.64314 0 7.75956 0.613073 7.38092 1.67092C7.00228 0.613073 6.11871 0 5.01878 0C3.57025 0 2.44628 1.00976 2.44628 2.44628C2.44628 3.16153 2.74079 3.75658 3.23366 4.1713H1.24417C0.480841 4.1713 0 4.51991 0 5.3133V7.13449Z" fill="url(#paint0_linear_448_11135)"/>
-<defs>
-<linearGradient id="paint0_linear_448_11135" x1="0" y1="0" x2="14.7618" y2="16" gradientUnits="userSpaceOnUse">
-<stop stop-color="#5DBB81"/>
-<stop offset="1" stop-color="#007F46"/>
-</linearGradient>
-</defs></svg>`;
+  /* CartFab · leading: the component's gift, 24x24 (a still of its video fill,
+     the white ground cut out) */
+  const GIFT_ICON = `<img class="prog-icon" width="24" height="24" alt="" src="data:image/webp;base64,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">`;
 
   /* Success check — authored, a generic UI glyph rather than brand artwork:
      a green disc with the tick knocked out in white, 16x16 per the design. */
@@ -2588,7 +2588,6 @@
   const seg      = document.getElementById('seg');
   const fabTools = document.getElementById('fabTools');
   const cartTools= document.getElementById('cartTools');
-  const backBtn  = document.getElementById('backBtn');
   const closeBtn = document.getElementById('closeBtn');
   const pageEl   = document.querySelector('.page');
   const scrollEl = document.getElementById('scroll');
@@ -3130,7 +3129,9 @@
      figure follow the number rather than contradicting it. */
   function pushBasket(){
     state.total = basketTotal();
-    document.getElementById('phone').classList.toggle('is-empty', !basket.length);
+    const phoneCl = document.getElementById('phone').classList, wasEmpty = phoneCl.contains('is-empty');
+    phoneCl.toggle('is-empty', !basket.length);
+    document.getElementById('toolsHint').classList.toggle('on', !basket.length);
     paintAvatars();
     if (!basket.length){ avShown = []; return; }      // the bar leaves with its last total
     const clamp = v => Math.max(0, Math.min(100, v));
@@ -3145,6 +3146,8 @@
     } else {
       setCartAmount(state.total);
     }
+    /* Promo switched on over an empty basket had no bar to play on: it plays now */
+    if (wasEmpty && state.promo && !state.cart) apply({restart:true});
   }
 
   document.querySelector('.items-card').addEventListener('click', e => {
@@ -3736,12 +3739,20 @@
   /* Promo and progress both own the card's top row, so they cannot coexist:
      turning either on switches the other off. Enforced here, where state
      changes, so no combination can slip through. */
+  /* Fill writes a made-up total; picking a state again starts from the basket's own */
+  function realTotal(){
+    if (!basket.length) return;
+    state.total = basketTotal();
+    state.pct = Math.min(100, Math.round(state.total / TARGET * 100));
+  }
   swPromo.querySelector('input').addEventListener('change', e => {
+    realTotal();
     state.promo = e.target.checked;
     if (state.promo){ state.prog = false; state.cart = false; }
     sync(); apply({restart:true});
   });
   swProg.querySelector('input').addEventListener('change', e => {
+    realTotal();
     state.prog = e.target.checked;
     if (state.prog){ state.promo = false; state.cart = false; }
     sync(); apply({restart:true});
@@ -3791,14 +3802,13 @@
     else leaveCart();
   });
   if (new URLSearchParams(location.search).has('tools')) document.documentElement.classList.add('show-tools');
-  // the header's close and the Back control are the same action
-  backBtn.addEventListener('click', leaveCart);
   closeBtn.addEventListener('click', leaveCart);
 
   seg.addEventListener('click', e => {
     const b = e.target.closest('button[data-m]');
     if (!b) return;
     const same = state.cart && state.cartMode === b.dataset.m;
+    realTotal();
     state.cartMode = b.dataset.m;
     state.cart  = true;
     state.promo = false;
