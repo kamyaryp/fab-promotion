@@ -2336,7 +2336,7 @@
     </div>
   </div>
 
-  <!-- usability flags: wide screens only; ?sheet=1|2, ?qty=1|2|3, ?auto=0|1 or ?upsell=0|1 in the link sets one and hides this -->
+  <!-- usability flags: wide screens only; ?sheet=1|2, ?qty=1|2|3 or ?upsell=0|1 in the link sets one and hides this -->
   <div class="flags" id="flags">
     <span class="flags__h">Usability flags</span>
     <div class="seg" role="group" aria-label="Pack sheet">
@@ -2348,7 +2348,6 @@
       <button type="button" data-qty="2">2 · Not linked</button>
       <button type="button" data-qty="3">3 · Linked</button>
     </div>
-    <label class="sw" id="swAuto"><input type="checkbox"><span class="dot"></span><span>Auto Addition</span></label>
     <label class="sw" id="swUpsell"><input type="checkbox"><span class="dot"></span><span>Upsell</span></label>
     <!-- what the final usability test (2 sessions each) and the synthetic one (15 simulated
          shoppers each) showed of the mode that is on; the reports are next to this file -->
@@ -2879,12 +2878,12 @@
      place of the pack: a small size is offered the same product in its bigger size
      (`bigger`), for a little more money and less per litre or gram. One bigger one
      takes the place of the line, so it is offered only while it holds at least as
-     much as the line does (four cans at most for the family bottle). Every line
-     that has a bigger size gets its own, one after the other, and is answered on
-     its own. Turning the flag on puts three examples in the basket (UP_SAMPLES);
+     much as the line does (four cans at most for the family bottle). The cart
+     never has more than one suggestion open: the next line gets its own only once this
+     one is answered, swapped or ✕, and a moment has passed. Turning the flag on puts three examples in the basket (UP_SAMPLES);
      turning it off takes them out. ?upsell=1 in the link, or the panel. */
   let upsellOn = false, upsellIn = false;  /* upsellIn: the suggestions have arrived in this opening of the cart */
-  const UPSELL_STEP = 260;                 /* ms between one line's block and the next one's */
+  let upsellAt = null;                     /* the one line that has the suggestion */
   const UP_SAMPLES = ['pepsi', 'oil9', 'spag5'];
   const upsellNo = new Set();              /* lines answered with ✕ */
   let upsellMine = [];                     /* the examples the flag itself put in */
@@ -2899,26 +2898,34 @@
       line: save > 0 ? `${fa(save)} تومان سود کن!` : `فقط ${fa(-save)} تومان بیشتر`,
       unit: `هر ${b.per} ${fa(off)}٪ ارزان‌تر` };
   }
-  /* what every line should show now; the ones still to open do so in turn */
+  const upsellFits = id => { const l = id && lineOf(id); return l ? upsellTo(l) : null; };
+  /* a line that is on screen comes first */
+  function upsellNext(){
+    const bar = document.getElementById('fab').getBoundingClientRect().top;
+    const ids = basket.filter(upsellTo).map(l => l.id);
+    return ids.find(id => { const r = lineEl(id).getBoundingClientRect(); return r.top > 0 && r.bottom < bar - 40; }) || ids[0] || null;
+  }
+  /* the line that has the suggestion shows it, and no other does. When it has nothing
+     to suggest any more, the turn goes to the next line */
   function upsellPaint(){
     clearTimeout(offerTimer);
     if (!offersOn || !upsellIn) return;
-    let next = null;
-    for (const l of basket){
-      const el = lineEl(l.id), to = upsellTo(l);
-      if (!to) closeOffer(el);
-      else if (!el.classList.contains('offer') && !next) next = l.id;
-    }
-    if (!next) return;
-    openOffer(next, upsellTo(lineOf(next)));
-    offerTimer = setTimeout(upsellPaint, UPSELL_STEP);
+    const to = upsellFits(upsellAt), open = openLine();
+    if (open && !(to && open.dataset.id === upsellAt)) closeOffer(open);
+    if (to){ if (!openLine()) openOffer(upsellAt, to); return; }
+    offerTimer = setTimeout(upsellArrive, OFFER_DELAY);
+  }
+  function upsellArrive(){
+    upsellIn = true;
+    if (!upsellFits(upsellAt)) upsellAt = upsellNext();
+    if (upsellAt) upsellPaint();
   }
   function setUpsell(on){
     if (on === upsellOn) return;
     clearTimeout(offerTimer);
     hideToast();
-    closeOffers();
-    upsellOn = on; upsellIn = false;
+    closeOffer(openLine());
+    upsellOn = on; upsellIn = false; upsellAt = null;
     offeredId = null; offerDone = false; upsellNo.clear();
     const put = (id, q) => { setLine(id, q); window.hcFromCart(id, q); };
     if (on){
@@ -2934,7 +2941,8 @@
   function scheduleOffer(){
     clearTimeout(offerTimer);
     if (upsellOn){
-      if (offersOn) offerTimer = setTimeout(() => { upsellIn = true; upsellPaint(); }, upsellIn ? 0 : OFFER_DELAY);
+      if (upsellIn) upsellPaint();
+      else if (offersOn) offerTimer = setTimeout(upsellArrive, OFFER_DELAY);
       return;
     }
     if (!offersOn || offerDone || openLine()) return;
@@ -2959,13 +2967,12 @@
     if (!to){ closeOffer(el); offeredId = null; }
     else if (to !== el.dataset.to) openOffer(id, to);
   }
-  const closeOffers = () => itemsEl.querySelectorAll('.line.offer:not(.out)').forEach(closeOffer);
   function offerAlternative(on){
     offersOn = on;
     clearTimeout(offerTimer);
     if (upsellOn){
       upsellIn = false;
-      if (on) scheduleOffer(); else { hideToast(); closeOffers(); }
+      if (on) scheduleOffer(); else { hideToast(); closeOffer(openLine()); }
       return;
     }
     if (on){
@@ -3025,12 +3032,13 @@
       morphLine(now, from, qty);
       offerDone = false;
       pushBasket();
-      if (upsellOn){ upsellPaint(); return; }
+      if (upsellOn){ upsellAt = from; upsellPaint(); return; }   /* back to this line, from the next one if it has come */
       /* the alternative is still on offer — it comes straight back rather than
          waiting out the two seconds again, because it is already known */
       clearTimeout(offerTimer);
       if (offersOn) openOffer(from, to);
     });
+    if (upsellOn) upsellPaint();
   }
   /* the same row becomes another product, in place; the home's cards follow */
   function morphLine(l, id, qty){
@@ -3046,7 +3054,10 @@
     const el = e.target.closest('.line');
     if (!el || !el.classList.contains('offer')) return;
     if (e.target.closest('.swap-pill')) replaceItem(el);
-    else if (e.target.closest('.alt-close')){ if (upsellOn) upsellNo.add(el.dataset.id); else offerDone = true; closeOffer(el); }
+    else if (e.target.closest('.alt-close')){
+      if (upsellOn){ upsellNo.add(el.dataset.id); upsellPaint(); return; }
+      offerDone = true; closeOffer(el);
+    }
   });
   /* Only once the row has finished growing can it stop clipping — otherwise the
      dismiss button, which sits above the row's own top edge, is cut off. */
@@ -3150,6 +3161,7 @@
       if (lineOf(pack)){ setLine(id, 0); setLine(pack, Math.min(99, lineOf(pack).qty + 1)); window.hcFromCart(id, 0); }
       else morphLine(l, pack, 1);
       pushBasket();
+      if (upsellOn) upsellPaint();
       showToast(`${fa(next)} عدد شد؛ پک ${fa(next)} تایی جایگزین شد`);
       return;
     }
@@ -3164,6 +3176,7 @@
     setLine(id, 0);
     window.hcFromCart(id, 0);
     pushBasket();
+    if (upsellOn) upsellPaint();
     showToast('کالا از سبد حذف شد', () => {
       setLine(id, qty, Math.min(at, basket.length));
       window.hcFromCart(id, qty);
@@ -4618,7 +4631,7 @@
     const c = hit.closest('.ctr'), q = c._q || 0;
     /* a product with packs, by count or mixed, is chosen and counted in its own
        page: + and the red amount only open it, nothing is added on the way */
-    if (pdPacked(c.closest('.pc').dataset.id)){ openPdp(c.closest('.pc'), true); return; }
+    if (pdPacked(c.closest('.pc').dataset.id)){ openPdp(c.closest('.pc')); return; }
     if (hit.classList.contains('ctr__hit--plus')){
       if (c.classList.contains('compact')){ ctrSet(c, q, 0); return; }
       if (q >= HC_MAX) return;
@@ -4751,15 +4764,7 @@
   let pdQtyV = pdQtyAsk === '2' || pdQtyAsk === '3' ? +pdQtyAsk : 1;
   const pdCards = () => pdQtyV === 1 && !!hcProduct(pdBase).packs;
   const pdLinked = (base = pdBase) => pdQtyV === 3 && !!hcProduct(base).packs;
-  /* Usability flag, off by default: «Auto Addition». The + of a card on the home that
-     opens the sheet also puts the first one in, as soon as the sheet is all but
-     there, as if the shopper had tapped it there: the single, or on «پک‌های
-     به‌صرفه» the pack that was tapped. Not when the basket has the product already,
-     nor on opening by the photo. ?auto=1 in the link, or the panel. */
-  const pdAutoAsk = new URLSearchParams(location.search).get('auto');
-  let pdAutoV = pdAutoAsk === '1';
   const upsellAsk = new URLSearchParams(location.search).get('upsell');   /* see setUpsell */
-  const PD_AUTO_WAIT = 340;            /* ms from the tap: the sheet has some 15px left to glide */
   /* any card's id → { base, q }: the product itself, or the pack it is a pack of */
   const PD_BASE = {};
   Object.keys(HC_BY_ID).forEach(id => {
@@ -5054,23 +5059,9 @@
     };
     step(t0);
   }
-  /* The first tap in the sheet, or closing it, calls the automatic one off. While
-     a finger is down it waits: that tap may be on the same + */
-  let pdAutoT = 0, pdAutoOn = false, pdDown = false;
-  const pdAutoOff = () => { pdAutoOn = false; clearTimeout(pdAutoT); };
-  ['pointerdown', 'pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, () => { pdDown = ev === 'pointerdown'; }, true));
-  function pdAuto(n, ms){
-    if (!pdAutoOn) return;
-    clearTimeout(pdAutoT);
-    pdAutoT = setTimeout(() => { if (pdDown) pdAuto(n, 60); else { pdAutoOff(); pdFirst(n); } }, ms);
-  }
-  function pdFirst(n){
-    if (pdCards()) pdCount(n, 1);
-    else { pdAdd(n); pdSet(n); }
-  }
   /* On the card's own product, with what the basket has of it (a product that is
      there only as a pack opens on that pack) */
-  function openPdp(card, plus){
+  function openPdp(card){
     if (pdEl.classList.contains('show')) return;
     const id = card.dataset.id, base = PD_BASE[id].base, p = hcProduct(base);
     pdCard = card; pdBase = base; pdNow = pdDraft = null; pdHad = pdLines();
@@ -5084,14 +5075,11 @@
     pdEl.setAttribute('aria-hidden', 'false');
     pdEl.classList.add('show', 'on');
     pdSheet.offsetHeight; pdEl.classList.remove('is-still');
-    pdAutoOff();
-    pdAutoOn = plus && pdAutoV && !pdPieces(base) && !(p.mix && lineOf(p.mix));
-    pdMove(true); pdAuto(n, PD_AUTO_WAIT);
+    pdMove(true);
     pdSheet.focus({ preventScroll:true });
   }
   function closePdp(done){
     if (!pdEl.classList.contains('on')) return;
-    pdAutoOff();
     pdEl.classList.remove('on');
     pdEl.setAttribute('aria-hidden', 'true');
     if (pdEl.contains(document.activeElement)) document.activeElement.blur();
@@ -5144,7 +5132,6 @@
   }
   pdEl.addEventListener('click', e => {
     if (!pdEl.classList.contains('on')) return;
-    pdAutoOff();
     const o = e.target.closest('.pdp-o');
     if (o && pdCards()){
       /* the photo or the text of a card with nothing on it is its first + */
@@ -5164,21 +5151,17 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closePdp(); });
   /* the flag's panel; an open sheet changes over in place */
   const flagsEl = document.getElementById('flags');
-  flagsEl.classList.toggle('is-set', pdAsk !== null || pdQtyAsk !== null || pdAutoAsk !== null || upsellAsk !== null);
+  flagsEl.classList.toggle('is-set', pdAsk !== null || pdQtyAsk !== null || upsellAsk !== null);
   const flagPaint = () => {
     flagsEl.querySelectorAll('button').forEach(b => { const on = b.dataset.qty ? +b.dataset.qty === pdQtyV : +b.dataset.sheet === pdSheetV; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     flagsEl.querySelectorAll('[data-res]').forEach(r => r.classList.toggle('on', +r.dataset.res === pdQtyV));
-    swAuto.classList.toggle('on', pdAutoV); swAuto.querySelector('input').checked = pdAutoV;
     swUpsell.classList.toggle('on', upsellOn); swUpsell.querySelector('input').checked = upsellOn;
   };
   const swUpsell = document.getElementById('swUpsell');
   swUpsell.querySelector('input').addEventListener('change', e => { setUpsell(e.target.checked); flagPaint(); });
   setUpsell(upsellAsk === '1');
-  const swAuto = document.getElementById('swAuto');
-  swAuto.querySelector('input').addEventListener('change', e => { pdAutoV = e.target.checked; if (!pdAutoV) pdAutoOff(); flagPaint(); });
   flagsEl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return;
-    pdAutoOff();
     if (b.dataset.qty){ pdQtyV = +b.dataset.qty; pdDraft = null; } else pdSheetV = +b.dataset.sheet;
     flagPaint();
     /* what is in the basket already goes by the new rule too: linked, all of it;
